@@ -980,14 +980,6 @@ TEXT_BLOCKS = [{'key': 'home_intro',
           'include 3 data sources; each extra source is $100. Any package can be adjusted to fit your '
           'business.',
   'sort': 4},
- {'key': 'credentials',
-  'title': 'Trained and certified by',
-  'body': '- Business Intelligence Certificates: Google\n'
-          '- Financial Technology Certificate: University of Toronto\n'
-          '- Digital Marketing and Analytics Certificate: Imperial College Business School\n'
-          '- Social Media Marketing Diploma: Silicon Valley Digital Marketing Institute\n'
-          "- Bachelor's Degree: Berklee College of Music",
-  'sort': 5},
  {'key': 'methods',
   'title': 'Proven methods, sized for local businesses',
   'body': 'The same methods large retailers, manufacturers and governments rely on, at a scale and price '

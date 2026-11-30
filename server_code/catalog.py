@@ -11,6 +11,8 @@ from . import catalog_seed as seed
 
 # ---------- seeding ----------
 
+REMOVED_TEXT = ["credentials"]
+
 def _seed_services(overwrite=False):
   if overwrite:
     app_tables.services.delete_all_rows()
@@ -38,6 +40,11 @@ def _seed_services(overwrite=False):
       app_tables.catalog_text.add_row(key=str(t["key"]), title=str(t["title"]), body=str(t["body"]),
                                       sort=float(t["sort"]))
   else:
+    # Text blocks removed from the site
+    for key in REMOVED_TEXT:
+      old = app_tables.catalog_text.get(key=key)
+      if old is not None:
+        old.delete()
     # Text blocks added in later versions of the site
     for t in seed.TEXT_BLOCKS:
       if app_tables.catalog_text.get(key=str(t["key"])) is None:

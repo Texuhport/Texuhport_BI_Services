@@ -95,9 +95,6 @@ def home_page(**kw):
     None if state.user else ui.button("Create an account", lambda: state.sign_in(signup=True), role="raised"),
     spacing="medium"))
   page.add_component(hero)
-  creds = credentials_strip(t.get("credentials"))
-  if creds is not None:
-    page.add_component(creds)
 
   page.add_component(ui.h2(t.get("phases", {}).get("title", "How it works")))
   phases = []
@@ -162,21 +159,6 @@ def _bullets(body):
     elif line:
       intro.append(line)
   return " ".join(intro), items
-
-
-def credentials_strip(block):
-  if not block or not block.get("body"):
-    return None
-  _, items = _bullets(block["body"])
-  if not items:
-    return None
-  strip = ColumnPanel(role="credentials")
-  strip.add_component(ui.text((block.get("title") or "Trained and certified by").upper(), role="gold", bold=True))
-  row = FlowPanel(gap="medium")
-  for credential, school in items:
-    row.add_component(ui.stack(ui.text(school, bold=True), ui.muted(credential)), width=200)
-  strip.add_component(row)
-  return strip
 
 
 def methods_section(block):
