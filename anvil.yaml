@@ -1,3 +1,10 @@
+allow_embedding: false
+name: Texuhport BI Services
+package_name: Texuhport_BI_Services
+renamed: true
+metadata:
+  title: Texuhport Business Intelligence Services
+  description: Business intelligence services for businesses in Etobicoke and Mississauga.
 native_deps:
   head_html: |2
 
@@ -5,11 +12,201 @@ native_deps:
       .anvil-panel-section-container { padding: 0 15px; }
     </style>
 runtime_options:
-  client_version: '2'
+  client_version: '3'
   server_spec: {}
   server_version: python3-sandbox
   version: 2
+startup: {module: MainForm, type: form}
+startup_form: null
+dependencies: []
 services:
 - client_config: {enable_v2: true}
   server_config: {}
   source: /runtime/services/tables.yml
+- client_config: {allow_remember_me: true, allow_signup: true, confirm_email: false, enable_automatically: true, remember_me_days: 30, use_email: true}
+  server_config: {user_table: users}
+  source: /runtime/services/anvil/users.yml
+- client_config: {}
+  server_config: {}
+  source: /runtime/services/anvil/email.yml
+db_schema:
+  users:
+    title: Users
+    client: none
+    server: full
+    columns:
+    - {name: email, type: string, admin_ui: {order: 0, width: 220}}
+    - {name: enabled, type: bool, admin_ui: {order: 1, width: 100}}
+    - {name: role, type: string, admin_ui: {order: 2, width: 100}}
+    - {name: name, type: string, admin_ui: {order: 3, width: 180}}
+    - {name: last_login, type: datetime, admin_ui: {order: 4, width: 180}}
+    - {name: signed_up, type: datetime, admin_ui: {order: 5, width: 180}}
+    - {name: password_hash, type: string, admin_ui: {order: 6, width: 200}}
+    - {name: n_password_failures, type: number, admin_ui: {order: 7, width: 100}}
+    - {name: confirmed_email, type: bool, admin_ui: {order: 8, width: 100}}
+    - {name: remembered_logins, type: simpleObject, admin_ui: {order: 9, width: 200}}
+  profiles:
+    title: Profiles
+    client: none
+    server: full
+    columns:
+    - {name: user, type: link_single, target: users, admin_ui: {order: 0, width: 200}}
+    - {name: status, type: string, admin_ui: {order: 1, width: 100}}
+    - {name: business_name, type: string, admin_ui: {order: 2, width: 200}}
+    - {name: business_type, type: string, admin_ui: {order: 3, width: 180}}
+    - {name: contact_name, type: string, admin_ui: {order: 4, width: 160}}
+    - {name: phone, type: string, admin_ui: {order: 5, width: 140}}
+    - {name: address, type: string, admin_ui: {order: 6, width: 220}}
+    - {name: city, type: string, admin_ui: {order: 7, width: 120}}
+    - {name: website, type: string, admin_ui: {order: 8, width: 180}}
+    - {name: intake, type: simpleObject, admin_ui: {order: 9, width: 200}}
+    - {name: admin_notes, type: string, admin_ui: {order: 10, width: 200}}
+    - {name: created, type: datetime, admin_ui: {order: 11, width: 180}}
+    - {name: reviewed_at, type: datetime, admin_ui: {order: 12, width: 180}}
+  services:
+    title: Services
+    client: none
+    server: full
+    columns:
+    - {name: key, type: string, admin_ui: {order: 0, width: 160}}
+    - {name: category, type: string, admin_ui: {order: 1, width: 180}}
+    - {name: name, type: string, admin_ui: {order: 2, width: 220}}
+    - {name: summary, type: string, admin_ui: {order: 3, width: 300}}
+    - {name: good_for, type: string, admin_ui: {order: 4, width: 200}}
+    - {name: timeline, type: string, admin_ui: {order: 5, width: 120}}
+    - {name: price_text, type: string, admin_ui: {order: 6, width: 200}}
+    - {name: details, type: string, admin_ui: {order: 7, width: 300}}
+    - {name: sort, type: number, admin_ui: {order: 8, width: 80}}
+    - {name: visible, type: bool, admin_ui: {order: 9, width: 80}}
+  packages:
+    title: Packages
+    client: none
+    server: full
+    columns:
+    - {name: key, type: string, admin_ui: {order: 0, width: 160}}
+    - {name: name, type: string, admin_ui: {order: 1, width: 200}}
+    - {name: best_for, type: string, admin_ui: {order: 2, width: 220}}
+    - {name: items, type: simpleObject, admin_ui: {order: 3, width: 300}}
+    - {name: individual_price, type: string, admin_ui: {order: 4, width: 160}}
+    - {name: package_price, type: string, admin_ui: {order: 5, width: 160}}
+    - {name: sort, type: number, admin_ui: {order: 6, width: 80}}
+    - {name: visible, type: bool, admin_ui: {order: 7, width: 80}}
+  catalog_text:
+    title: Catalog text
+    client: none
+    server: full
+    columns:
+    - {name: key, type: string, admin_ui: {order: 0, width: 200}}
+    - {name: title, type: string, admin_ui: {order: 1, width: 220}}
+    - {name: body, type: string, admin_ui: {order: 2, width: 400}}
+    - {name: sort, type: number, admin_ui: {order: 3, width: 80}}
+  consultations:
+    title: Consultations
+    client: none
+    server: full
+    columns:
+    - {name: user, type: link_single, target: users, admin_ui: {order: 0, width: 200}}
+    - {name: topic, type: string, admin_ui: {order: 1, width: 200}}
+    - {name: meeting_type, type: string, admin_ui: {order: 2, width: 120}}
+    - {name: preferred_times, type: simpleObject, admin_ui: {order: 3, width: 220}}
+    - {name: notes, type: string, admin_ui: {order: 4, width: 220}}
+    - {name: status, type: string, admin_ui: {order: 5, width: 110}}
+    - {name: scheduled_at, type: datetime, admin_ui: {order: 6, width: 180}}
+    - {name: location, type: string, admin_ui: {order: 7, width: 200}}
+    - {name: admin_note, type: string, admin_ui: {order: 8, width: 200}}
+    - {name: created, type: datetime, admin_ui: {order: 9, width: 180}}
+  requests:
+    title: Requests
+    client: none
+    server: full
+    columns:
+    - {name: user, type: link_single, target: users, admin_ui: {order: 0, width: 200}}
+    - {name: kind, type: string, admin_ui: {order: 1, width: 150}}
+    - {name: subject, type: string, admin_ui: {order: 2, width: 220}}
+    - {name: message, type: string, admin_ui: {order: 3, width: 300}}
+    - {name: status, type: string, admin_ui: {order: 4, width: 110}}
+    - {name: response, type: string, admin_ui: {order: 5, width: 300}}
+    - {name: created, type: datetime, admin_ui: {order: 6, width: 180}}
+    - {name: updated, type: datetime, admin_ui: {order: 7, width: 180}}
+  uploads:
+    title: Uploads
+    client: none
+    server: full
+    columns:
+    - {name: user, type: link_single, target: users, admin_ui: {order: 0, width: 200}}
+    - {name: file, type: media, admin_ui: {order: 1, width: 200}}
+    - {name: filename, type: string, admin_ui: {order: 2, width: 200}}
+    - {name: category, type: string, admin_ui: {order: 3, width: 140}}
+    - {name: description, type: string, admin_ui: {order: 4, width: 240}}
+    - {name: size_kb, type: number, admin_ui: {order: 5, width: 100}}
+    - {name: shared_by_admin, type: bool, admin_ui: {order: 6, width: 100}}
+    - {name: created, type: datetime, admin_ui: {order: 7, width: 180}}
+  agreements:
+    title: Agreements
+    client: none
+    server: full
+    columns:
+    - {name: key, type: string, admin_ui: {order: 0, width: 140}}
+    - {name: title, type: string, admin_ui: {order: 1, width: 220}}
+    - {name: version, type: number, admin_ui: {order: 2, width: 80}}
+    - {name: body, type: string, admin_ui: {order: 3, width: 400}}
+    - {name: required, type: bool, admin_ui: {order: 4, width: 80}}
+    - {name: updated, type: datetime, admin_ui: {order: 5, width: 180}}
+    - {name: sort, type: number, admin_ui: {order: 6, width: 80}}
+  acceptances:
+    title: Acceptances
+    client: none
+    server: full
+    columns:
+    - {name: user, type: link_single, target: users, admin_ui: {order: 0, width: 200}}
+    - {name: agreement, type: link_single, target: agreements, admin_ui: {order: 1, width: 200}}
+    - {name: version, type: number, admin_ui: {order: 2, width: 80}}
+    - {name: signed_name, type: string, admin_ui: {order: 3, width: 180}}
+    - {name: accepted_at, type: datetime, admin_ui: {order: 4, width: 180}}
+  subscriptions:
+    title: Subscriptions
+    client: none
+    server: full
+    columns:
+    - {name: user, type: link_single, target: users, admin_ui: {order: 0, width: 200}}
+    - {name: name, type: string, admin_ui: {order: 1, width: 220}}
+    - {name: amount, type: number, admin_ui: {order: 2, width: 100}}
+    - {name: frequency, type: string, admin_ui: {order: 3, width: 110}}
+    - {name: status, type: string, admin_ui: {order: 4, width: 100}}
+    - {name: started, type: date, admin_ui: {order: 5, width: 120}}
+    - {name: ends, type: date, admin_ui: {order: 6, width: 120}}
+    - {name: notes, type: string, admin_ui: {order: 7, width: 220}}
+  invoices:
+    title: Invoices
+    client: none
+    server: full
+    columns:
+    - {name: user, type: link_single, target: users, admin_ui: {order: 0, width: 200}}
+    - {name: number, type: string, admin_ui: {order: 1, width: 120}}
+    - {name: description, type: string, admin_ui: {order: 2, width: 240}}
+    - {name: amount, type: number, admin_ui: {order: 3, width: 100}}
+    - {name: tax, type: number, admin_ui: {order: 4, width: 100}}
+    - {name: issued, type: date, admin_ui: {order: 5, width: 120}}
+    - {name: due, type: date, admin_ui: {order: 6, width: 120}}
+    - {name: status, type: string, admin_ui: {order: 7, width: 100}}
+    - {name: paid_on, type: date, admin_ui: {order: 8, width: 120}}
+    - {name: payment_method, type: string, admin_ui: {order: 9, width: 140}}
+    - {name: file, type: media, admin_ui: {order: 10, width: 200}}
+  activity:
+    title: Activity
+    client: none
+    server: full
+    columns:
+    - {name: user, type: link_single, target: users, admin_ui: {order: 0, width: 200}}
+    - {name: action, type: string, admin_ui: {order: 1, width: 180}}
+    - {name: detail, type: string, admin_ui: {order: 2, width: 320}}
+    - {name: by_admin, type: bool, admin_ui: {order: 3, width: 90}}
+    - {name: seen, type: bool, admin_ui: {order: 4, width: 80}}
+    - {name: created, type: datetime, admin_ui: {order: 5, width: 180}}
+  settings:
+    title: Settings
+    client: none
+    server: full
+    columns:
+    - {name: key, type: string, admin_ui: {order: 0, width: 200}}
+    - {name: value, type: string, admin_ui: {order: 1, width: 400}}
