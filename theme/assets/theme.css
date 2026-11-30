@@ -788,7 +788,12 @@ body { background: #F7F8FA; color: #2E3A4A; }
 .app-bar .title a, .app-bar .title .link-text { color: #FFFFFF !important; font-weight: 700; letter-spacing: .02em; text-decoration: none; }
 .app-bar .app-bar-nav .anvil-role-nav-link a, .app-bar .app-bar-nav .anvil-role-nav-link .link-text { color: #E8EDF4; font-size: 15px; padding: 0 10px; text-decoration: none; }
 .app-bar .app-bar-nav .anvil-role-nav-link a:hover .link-text { color: #F2C744; }
-.nav-holder .content { max-width: 1180px; margin: 0 auto; padding: 24px 20px 48px; }
+/* Full-width page and scroll area; the page content itself is centred */
+.structure, .nav-holder { width: 100%; }
+.nav-holder .left-nav, .left-nav-placeholder { display: none !important; }  /* this site has no sidebar */
+.nav-holder .content { flex: 1 1 auto; width: 100%; min-width: 0; max-width: none; margin: 0; }
+.nav-holder .content > * > .anvil-container { box-sizing: border-box; max-width: 1180px; margin-left: auto; margin-right: auto; padding: 24px 24px 48px; }
+@media (max-width: 768px) { .nav-holder .content > * > .anvil-container { padding: 16px 12px 32px; } }
 
 .anvil-role-page-title .label-text { font-size: 40px; line-height: 1.1; font-weight: 700; color: #13233A; letter-spacing: -0.01em; }
 .anvil-role-section-title .label-text { font-size: 21px; line-height: 1.25; font-weight: 700; color: #13233A; }
