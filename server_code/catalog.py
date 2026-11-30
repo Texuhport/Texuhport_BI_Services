@@ -267,3 +267,56 @@ def admin_delete_testimonial(testimonial_id):
   row = app_tables.catalog_text.get_by_id(testimonial_id)
   if row is not None and row["key"].startswith(TESTIMONIAL):
     row.delete()
+
+
+@anvil.server.callable
+def admin_apply_seed():
+  """Copies the current catalog_seed.py into the live catalogue.
+
+  Updates services, packages and text that exist in the file (matched by key) and adds any that are new.
+  Keeps show/hide settings, testimonials, and anything you added in the admin portal.
+  """
+  access.require_admin()
+  ensure_seeded()
+  n = 0
+  for s in seed.SERVICES:
+    s = cast(Any, s)
+    data = cast(Any, dict(category=str(s["category"]), name=str(s["name"]), summary=str(s["summary"]),
+                good_for=str(s["good_for"]), timeline=str(s["timeline"]), price_text=str(s["price_text"]),
+                details=str(s["details"]), sort=float(s["sort"])))
+    row = app_tables.services.get(key=str(s["key"]))
+    if row is None:
+      app_tables.services.add_row(key=str(s["key"]), visible=True, **data)
+    else:
+      row.update(**data)
+    n += 1
+  for p in seed.PACKAGES:
+    p = cast(Any, p)
+    data = cast(Any, dict(name=str(p["name"]), best_for=str(p["best_for"]), items=list(p["items"]),
+                individual_price=str(p["individual_price"]), package_price=str(p["package_price"]),
+                sort=float(p["sort"])))
+    row = app_tables.packages.get(key=str(p["key"]))
+    if row is None:
+      app_tables.packages.add_row(key=str(p["key"]), visible=True, **data)
+    else:
+      row.update(**data)
+    n += 1
+  for c in seed.CATEGORIES:
+    c = cast(Any, c)
+    key = "cat:" + str(c["key"])
+    row = app_tables.catalog_text.get(key=key)
+    if row is None:
+      app_tables.catalog_text.add_row(key=key, title=str(c["title"]), body=_cat_body(c), sort=float(c["sort"]))
+    else:
+      row.update(title=str(c["title"]), body=_cat_body(c))
+    n += 1
+  for t in seed.TEXT_BLOCKS:
+    t = cast(Any, t)
+    row = app_tables.catalog_text.get(key=str(t["key"]))
+    if row is None:
+      app_tables.catalog_text.add_row(key=str(t["key"]), title=str(t["title"]), body=str(t["body"]), sort=float(t["sort"]))
+    else:
+      row.update(title=str(t["title"]), body=str(t["body"]))
+    n += 1
+  access.log(None, "Catalogue updated", "Applied catalog_seed.py ({} items)".format(n), by_admin=True)
+  return n

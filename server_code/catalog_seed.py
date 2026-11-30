@@ -1,6 +1,7 @@
 """Starting catalogue for the website, generated from the BI Services doc.
 
-Edit live content in Admin > Catalogue; this file is only used to fill empty tables."""
+Edit live content in Admin > Catalogue. If you edit this file instead, open Admin > Catalogue and click
+"Apply changes from catalog_seed.py" to copy your edits onto the live site."""
 
 CATEGORIES = [{'key': 'start',
   'title': 'Start here: Data Readiness Assessment',

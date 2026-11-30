@@ -494,13 +494,27 @@ def catalogue_tab(section="services", **kw):
       page.add_component(ui.card(ui.text(t["title"], bold=True), ui.md(t["body"]),
                                  ui.link("Edit", lambda t=t: _edit_text(t, back))))
 
+  def apply_seed():
+    if confirm("Copy everything in catalog_seed.py onto the live site? Services, packages and text that are in the "
+               "file are overwritten with the file's version. Show/hide settings, testimonials and anything you "
+               "added here are kept."):
+      ok, n = ui.call("admin_apply_seed")
+      if ok:
+        ui.notify("Applied {} items from catalog_seed.py.".format(n))
+        back()
+
   def restore():
-    if confirm("Replace every service, package and section text with the original services doc? Your catalogue edits will be lost."):
+    if confirm("Delete the whole catalogue and rebuild it from catalog_seed.py? Everything added or hidden here "
+               "is lost (testimonials are kept)."):
       ok, _ = ui.call("admin_restore_catalog")
       if ok:
         back()
   page.add_component(ui.spacer(24))
-  page.add_component(ui.link("Restore the original catalogue from the services doc", restore, role="muted"))
+  page.add_component(ui.card(
+    ui.text("Editing catalog_seed.py in the code?", bold=True),
+    ui.text("Changes to that file only reach the live site when you apply them here."),
+    ui.row(ui.button("Apply changes from catalog_seed.py", apply_seed),
+           ui.link("Rebuild the whole catalogue from the file", restore, role="muted"))))
   return page
 
 
