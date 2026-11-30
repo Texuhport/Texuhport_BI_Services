@@ -63,7 +63,7 @@ def dashboard_tab(**kw):
     stat(d["consult_requests"], "Consultation requests", "consultations", status="Requested"),
     stat(d["unpaid"], "Unpaid invoices", "invoices"),
     stat(d["unseen"], "New client actions", "activity"),
-  ], width=190))
+  ], width=190, fill=True))
   page.add_component(ui.h2("Recent activity"))
   page.add_component(_activity_list(d["recent"]))
   return page

@@ -104,7 +104,7 @@ def home_page(**kw):
       continue
     name, _, desc = line.partition(":")
     phases.append(ui.card(ui.text(name.strip(), role="section-title"), ui.text(desc.strip())))
-  page.add_component(ui.grid(phases, width=200))
+  page.add_component(ui.grid(phases, width=200, fill=True))
 
   # The mandatory first step
   start = [c for c in cat["categories"] if c["key"] == "start"]

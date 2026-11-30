@@ -147,6 +147,16 @@ color_scheme:
       - {color: '#616161', name: Secondary 700}
       name: Grey
 roles:
+- name: grid-200
+  components: [FlowPanel]
+- name: grid-250
+  components: [FlowPanel]
+- name: grid-300
+  components: [FlowPanel]
+- name: grid-340
+  components: [FlowPanel]
+- name: grid-fill
+  components: [FlowPanel]
 - name: equal-height
   components: [FlowPanel]
 - components: [ColumnPanel]

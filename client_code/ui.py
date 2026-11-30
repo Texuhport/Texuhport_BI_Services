@@ -87,11 +87,20 @@ def row(*components, align="left", spacing="small"):
   return f
 
 
-def grid(components, width=300):
-  """Lays cards out side by side, wrapping on small screens."""
-  f = FlowPanel(gap="medium", role="equal-height")
+def grid(components, width=300, fill=False):
+  """Lays cards out in rows that use the full page width.
+
+  width: the smallest a card may get before the row wraps (200, 250, 300 or 340).
+  fill:  True stretches the cards to fill the row even when there are only a few
+         (used for short fixed sets like the 5 phases or the dashboard numbers).
+  """
+  size = 200 if width <= 220 else 250 if width <= 270 else 300 if width <= 320 else 340
+  roles = ["equal-height", "grid-{}".format(size)]
+  if fill:
+    roles.append("grid-fill")
+  f = FlowPanel(gap="medium", role=roles)
   for comp in components:
-    f.add_component(comp, width=width)
+    f.add_component(comp)
   return f
 
 
