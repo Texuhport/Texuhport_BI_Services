@@ -15,7 +15,9 @@ def _seed_services(overwrite=False):
   if overwrite:
     app_tables.services.delete_all_rows()
     app_tables.packages.delete_all_rows()
-    app_tables.catalog_text.delete_all_rows()
+    for r in app_tables.catalog_text.search():
+      if not r["key"].startswith("testimonial:"):
+        r.delete()  # testimonials are kept when the catalogue is restored
   if len(app_tables.services.search()) == 0:
     for s in seed.SERVICES:
       app_tables.services.add_row(key=str(s["key"]), category=str(s["category"]), name=str(s["name"]),
@@ -28,13 +30,19 @@ def _seed_services(overwrite=False):
       app_tables.packages.add_row(key=str(p["key"]), name=str(p["name"]), best_for=str(p["best_for"]),
                                   items=list(p["items"]), individual_price=str(p["individual_price"]),
                                   package_price=str(p["package_price"]), sort=float(p["sort"]), visible=True)
-  if len(app_tables.catalog_text.search()) == 0:
+  if len([r for r in app_tables.catalog_text.search() if not r["key"].startswith("testimonial:")]) == 0:
     for c in seed.CATEGORIES:
       app_tables.catalog_text.add_row(key="cat:" + str(c["key"]), title=str(c["title"]), sort=float(c["sort"]),
                                       body=_cat_body(c))
     for t in seed.TEXT_BLOCKS:
       app_tables.catalog_text.add_row(key=str(t["key"]), title=str(t["title"]), body=str(t["body"]),
                                       sort=float(t["sort"]))
+  else:
+    # Text blocks added in later versions of the site
+    for t in seed.TEXT_BLOCKS:
+      if app_tables.catalog_text.get(key=str(t["key"])) is None:
+        app_tables.catalog_text.add_row(key=str(t["key"]), title=str(t["title"]), body=str(t["body"]),
+                                        sort=float(t["sort"]))
 
 
 def _cat_body(c):
@@ -89,7 +97,31 @@ def _categories():
 
 def _text_blocks():
   return {r["key"]: {"title": r["title"], "body": r["body"] or ""}
-          for r in app_tables.catalog_text.search() if not r["key"].startswith("cat:")}
+          for r in app_tables.catalog_text.search() if not _special(r["key"])}
+
+
+def _special(key):
+  return key.startswith("cat:") or key.startswith(TESTIMONIAL)
+
+
+# ---------- testimonials (stored in catalog_text so no new table is needed) ----------
+
+TESTIMONIAL = "testimonial:"
+
+
+def _testimonials(include_hidden=False):
+  out = []
+  for r in app_tables.catalog_text.search(tables.order_by("sort")):
+    if not r["key"].startswith(TESTIMONIAL):
+      continue
+    parts = (r["title"] or "").split("\n|||\n")
+    name = parts[0] if parts else ""
+    business = parts[1] if len(parts) > 1 else ""
+    visible = not (len(parts) > 2 and parts[2] == "hidden")
+    if visible or include_hidden:
+      out.append({"id": r.get_id(), "quote": r["body"] or "", "name": name, "business": business,
+                  "visible": visible, "sort": r["sort"] or 0})
+  return out
 
 
 # ---------- public ----------
@@ -103,6 +135,7 @@ def get_catalog():
     "packages": [package_dict(r) for r in app_tables.packages.search(tables.order_by("sort"), visible=True)],
     "segments": seed.SEGMENTS,
     "text": _text_blocks(),
+    "testimonials": _testimonials(),
     "footer": access.setting("footer_text"),
   }
 
@@ -118,7 +151,8 @@ def admin_get_catalog():
     "services": [service_dict(r) for r in app_tables.services.search(tables.order_by("sort"))],
     "packages": [package_dict(r) for r in app_tables.packages.search(tables.order_by("sort"))],
     "text": [{"id": r.get_id(), "key": r["key"], "title": r["title"], "body": r["body"] or ""}
-             for r in app_tables.catalog_text.search(tables.order_by("sort")) if not r["key"].startswith("cat:")],
+             for r in app_tables.catalog_text.search(tables.order_by("sort")) if not _special(r["key"])],
+    "testimonials": _testimonials(include_hidden=True),
   }
 
 
@@ -202,3 +236,27 @@ def admin_restore_catalog():
   access.require_admin()
   _seed_services(overwrite=True)
   access.log(None, "Catalogue restored", "Reloaded the catalogue from the services doc", by_admin=True)
+
+
+@anvil.server.callable
+def admin_save_testimonial(testimonial_id, quote, name, business, visible, sort):
+  access.require_admin()
+  if not (quote or "").strip():
+    raise Exception("Add the client's quote first.")
+  title = (name or "") + "\n|||\n" + (business or "") + "\n|||\n" + ("shown" if visible else "hidden")
+  if testimonial_id:
+    row = access.must(app_tables.catalog_text.get_by_id(testimonial_id))
+    row.update(title=title, body=quote, sort=float(sort or 0))
+  else:
+    n = len([r for r in app_tables.catalog_text.search() if r["key"].startswith(TESTIMONIAL)])
+    app_tables.catalog_text.add_row(key=TESTIMONIAL + str(n + 1) + "-" + str(int(access.now().timestamp())),
+                                    title=title, body=quote, sort=float(sort or n + 1))
+  access.log(None, "Testimonial saved", name or "", by_admin=True)
+
+
+@anvil.server.callable
+def admin_delete_testimonial(testimonial_id):
+  access.require_admin()
+  row = app_tables.catalog_text.get_by_id(testimonial_id)
+  if row is not None and row["key"].startswith(TESTIMONIAL):
+    row.delete()

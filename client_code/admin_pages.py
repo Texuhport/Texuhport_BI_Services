@@ -456,7 +456,8 @@ def catalogue_tab(section="services", **kw):
     return ColumnPanel()
   page = ColumnPanel()
   page.add_component(ui.chips([("services", "Services"), ("packages", "Packages"), ("sections", "Section text"),
-                               ("text", "Page text")], section, lambda k: state.go("admin", tab="catalogue", section=k)))
+                               ("text", "Page text"), ("testimonials", "Testimonials")], section,
+                              lambda k: state.go("admin", tab="catalogue", section=k)))
   back = lambda: (setattr(state, "catalog", None), state.go("admin", tab="catalogue", section=section))
   cats = [(c["title"], c["key"]) for c in cat["categories"]]
 
@@ -474,6 +475,16 @@ def catalogue_tab(section="services", **kw):
       page.add_component(ui.row(ui.text(p["name"], bold=True), ui.money_label(p["package_price"]),
                                 ui.status_pill("Shown" if p["visible"] else "Hidden"),
                                 ui.link("Edit", lambda p=p: _edit_package(p, back))))
+  elif section == "testimonials":
+    page.add_component(ui.muted("Only add real quotes from real clients, with their permission. "
+                                "The section appears on the home page once at least one is shown."))
+    page.add_component(ui.button("Add a testimonial", lambda: _edit_testimonial(None, back)))
+    for q in cat.get("testimonials") or []:
+      page.add_component(ui.card(ui.text("\u201c{}\u201d".format(q["quote"])),
+                                 ui.row(ui.muted(", ".join(x for x in [q["name"], q["business"]] if x)),
+                                        ui.status_pill("Shown" if q["visible"] else "Hidden"),
+                                        ui.link("Edit", lambda q=q: _edit_testimonial(q, back)),
+                                        ui.link("Delete", lambda q=q: _delete_testimonial(q, back)))))
   elif section == "sections":
     for c in cat["categories"]:
       page.add_component(ui.card(ui.text(c["title"], bold=True), ui.text(c["intro"]),
@@ -534,6 +545,31 @@ def _edit_package(p, back):
   ok, _ = ui.call("admin_save_package", p.get("id"), vals)
   if ok:
     back()
+
+
+def _edit_testimonial(q, back):
+  q = q or {"visible": True}
+  vis = CheckBox(text="Show on the home page", checked=bool(q.get("visible", True)))
+  vals = ui.form_dialog("Testimonial", [
+    ("quote", "Quote (the client's own words)", ui.textarea(q.get("quote"), "", 120)),
+    ("name", "Name", ui.textbox(q.get("name"), "e.g. Maria S.")),
+    ("business", "Business", ui.textbox(q.get("business"), "e.g. Café on the Queensway")),
+    ("sort", "Order", ui.numberbox(q.get("sort"))),
+    ("visible", "", vis),
+  ])
+  if vals is None:
+    return
+  ok, _ = ui.call("admin_save_testimonial", q.get("id"), vals["quote"], vals["name"], vals["business"],
+                  vals["visible"], vals["sort"])
+  if ok:
+    back()
+
+
+def _delete_testimonial(q, back):
+  if confirm("Delete this testimonial?"):
+    ok, _ = ui.call("admin_delete_testimonial", q["id"])
+    if ok:
+      back()
 
 
 def _edit_section(c, back):

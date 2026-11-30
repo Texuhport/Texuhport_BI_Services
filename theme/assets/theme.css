@@ -825,3 +825,6 @@ a.anvil-role-gold, .anvil-role-gold a, .anvil-role-gold .link-text { color: #8F6
   .anvil-role-hero .anvil-role-page-title .label-text { font-size: 34px; }
   .app-bar > .app-bar-nav { float: none; clear: both; }
 }
+
+.anvil-role-credentials { background: #FFFFFF; border-left: 4px solid #BF9000; padding: 16px 20px; margin: -8px 0 28px; box-shadow: 0 1px 3px rgba(19,35,58,.12); }
+.anvil-role-quote .label-text { font-size: 17px; font-style: italic; line-height: 1.5; color: #13233A; }

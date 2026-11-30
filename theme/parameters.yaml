@@ -1,4 +1,8 @@
 roles:
+- name: credentials
+  components: [ColumnPanel]
+- name: quote
+  components: [Label]
 - name: hero
   components: [ColumnPanel]
 - name: page-title

@@ -979,7 +979,30 @@ TEXT_BLOCKS = [{'key': 'home_intro',
   'body': 'Monthly fees are shown separately and are not discounted, except in Always On. Dashboard packages '
           'include 3 data sources; each extra source is $100. Any package can be adjusted to fit your '
           'business.',
-  'sort': 4}]
+  'sort': 4},
+ {'key': 'credentials',
+  'title': 'Trained and certified by',
+  'body': '- Business Intelligence Certificates: Google\n'
+          '- Financial Technology Certificate: University of Toronto\n'
+          '- Digital Marketing and Analytics Certificate: Imperial College Business School\n'
+          '- Social Media Marketing Diploma: Silicon Valley Digital Marketing Institute\n'
+          "- Bachelor's Degree: Berklee College of Music",
+  'sort': 5},
+ {'key': 'methods',
+  'title': 'Proven methods, sized for local businesses',
+  'body': 'The same methods large retailers, manufacturers and governments rely on, at a scale and price '
+          'that fit a local business.\n'
+          '- Forecasting: Large retailers forecast demand so shelves stay stocked without over-ordering. I '
+          'do the same for your sales, bookings or inventory.\n'
+          '- Customer segmentation: Big brands group customers by how they buy so they can keep the best '
+          'ones. I find your best customers and who is drifting away.\n'
+          '- Dashboards: Executives watch a handful of key numbers every day. I put yours on one screen that '
+          'updates itself.\n'
+          '- Anomaly detection: Banks flag unusual transactions the moment they happen. I flag refund '
+          'spikes, shrinkage and sudden sales drops.\n'
+          '- Privacy by design: Hospitals and governments de-identify personal data before they analyse it. '
+          'I do the same before your data is used.',
+  'sort': 6}]
 
 AGREEMENTS = [{'key': 'terms',
   'title': 'Terms of Service',

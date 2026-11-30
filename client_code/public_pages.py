@@ -95,6 +95,9 @@ def home_page(**kw):
     None if state.user else ui.button("Create an account", lambda: state.sign_in(signup=True), role="raised"),
     spacing="medium"))
   page.add_component(hero)
+  creds = credentials_strip(t.get("credentials"))
+  if creds is not None:
+    page.add_component(creds)
 
   page.add_component(ui.h2(t.get("phases", {}).get("title", "How it works")))
   phases = []
@@ -120,6 +123,10 @@ def home_page(**kw):
       ui.row(ui.button("See all services", lambda: state.go("services")),
              ui.button("Ask about the assessment", lambda: ask_about(s["name"]), role="raised"))))
 
+  methods = methods_section(t.get("methods"))
+  if methods is not None:
+    page.add_component(methods)
+
   page.add_component(ui.h2("What we do"))
   cards = []
   for c in cat["categories"]:
@@ -133,11 +140,70 @@ def home_page(**kw):
       ui.link("See services", lambda k=c["key"]: state.go("services", category=k))))
   page.add_component(ui.grid(cards, width=300))
 
+  quotes = testimonials_section(cat.get("testimonials") or [])
+  if quotes is not None:
+    page.add_component(quotes)
+
   page.add_component(ui.card(
     ui.h2("Not sure where to start?"),
     ui.text("Pick your type of business and see the packages that fit it best."),
     ui.button("Find your package", lambda: state.go("finder"))))
   return page
+
+
+def _bullets(body):
+  """Splits '- Name: text' lines into (name, text) pairs; other lines are returned as the intro."""
+  intro, items = [], []
+  for line in (body or "").split("\n"):
+    line = line.strip()
+    if line.startswith("- "):
+      name, _, rest = line[2:].partition(":")
+      items.append((name.strip(), rest.strip()))
+    elif line:
+      intro.append(line)
+  return " ".join(intro), items
+
+
+def credentials_strip(block):
+  if not block or not block.get("body"):
+    return None
+  _, items = _bullets(block["body"])
+  if not items:
+    return None
+  strip = ColumnPanel(role="credentials")
+  strip.add_component(ui.text((block.get("title") or "Trained and certified by").upper(), role="gold", bold=True))
+  row = FlowPanel(gap="medium")
+  for credential, school in items:
+    row.add_component(ui.stack(ui.text(school, bold=True), ui.muted(credential)), width=200)
+  strip.add_component(row)
+  return strip
+
+
+def methods_section(block):
+  if not block or not block.get("body"):
+    return None
+  intro, items = _bullets(block["body"])
+  sec = ColumnPanel()
+  sec.add_component(ui.h2(block.get("title") or "Proven methods"))
+  if intro:
+    sec.add_component(ui.text(intro))
+  sec.add_component(ui.grid([ui.card(ui.text(name, role="section-title"), ui.text(desc)) for name, desc in items],
+                            width=330))
+  return sec
+
+
+def testimonials_section(quotes):
+  if not quotes:
+    return None
+  sec = ColumnPanel()
+  sec.add_component(ui.h2("What clients say"))
+  cards = []
+  for q in quotes:
+    who = ", ".join(x for x in [q["name"], q["business"]] if x)
+    cards.append(ui.card(ui.text("\u201c{}\u201d".format(q["quote"]), role="quote"),
+                         ui.muted(who) if who else None))
+  sec.add_component(ui.grid(cards, width=330))
+  return sec
 
 
 # ---------- services ----------
