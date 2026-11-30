@@ -1,5 +1,4 @@
 """Public catalogue (services, packages, business types) and the admin tools that edit it."""
-from typing import Any, cast
 
 import anvil.server
 import anvil.tables as tables
@@ -9,9 +8,50 @@ from . import access
 from . import catalog_seed as seed
 
 
+# Plain converters for values read from catalog_seed.py
+def _s(d, k):
+  return str(d.get(k, "") or "")
+
+
+def _f(d, k):
+  try:
+    return float(str(d.get(k, 0) or 0))
+  except ValueError:
+    return 0.0
+
+
+def _l(d, k):
+  v = d.get(k)
+  return [str(x) for x in v] if isinstance(v, list) else []
+
+
 # ---------- seeding ----------
 
 REMOVED_TEXT = ["credentials"]
+
+def _service_fields(s):
+  return dict(category=_s(s, "category"), name=_s(s, "name"), summary=_s(s, "summary"), good_for=_s(s, "good_for"),
+              timeline=_s(s, "timeline"), price_text=_s(s, "price_text"), details=_s(s, "details"), sort=_f(s, "sort"))
+
+
+def _package_fields(p):
+  return dict(name=_s(p, "name"), best_for=_s(p, "best_for"), items=_l(p, "items"),
+              individual_price=_s(p, "individual_price"), package_price=_s(p, "package_price"), sort=_f(p, "sort"))
+
+
+def _add_service(s):
+  f = _service_fields(s)
+  app_tables.services.add_row(key=_s(s, "key"), visible=True, category=f["category"], name=f["name"],
+                              summary=f["summary"], good_for=f["good_for"], timeline=f["timeline"],
+                              price_text=f["price_text"], details=f["details"], sort=f["sort"])
+
+
+def _add_package(p):
+  f = _package_fields(p)
+  app_tables.packages.add_row(key=_s(p, "key"), visible=True, name=f["name"], best_for=f["best_for"],
+                              items=f["items"], individual_price=f["individual_price"],
+                              package_price=f["package_price"], sort=f["sort"])
+
 
 def _seed_services(overwrite=False):
   if overwrite:
@@ -22,23 +62,16 @@ def _seed_services(overwrite=False):
         r.delete()  # testimonials are kept when the catalogue is restored
   if len(app_tables.services.search()) == 0:
     for s in seed.SERVICES:
-      app_tables.services.add_row(key=str(s["key"]), category=str(s["category"]), name=str(s["name"]),
-                                  summary=str(s["summary"]), good_for=str(s["good_for"]), timeline=str(s["timeline"]),
-                                  price_text=str(s["price_text"]), details=str(s["details"]), sort=float(s["sort"]),
-                                  visible=True)
+      _add_service(s)
   if len(app_tables.packages.search()) == 0:
     for p in seed.PACKAGES:
-      p = cast(Any, p)
-      app_tables.packages.add_row(key=str(p["key"]), name=str(p["name"]), best_for=str(p["best_for"]),
-                                  items=list(p["items"]), individual_price=str(p["individual_price"]),
-                                  package_price=str(p["package_price"]), sort=float(p["sort"]), visible=True)
+      _add_package(p)
   if len([r for r in app_tables.catalog_text.search() if not r["key"].startswith("testimonial:")]) == 0:
     for c in seed.CATEGORIES:
-      app_tables.catalog_text.add_row(key="cat:" + str(c["key"]), title=str(c["title"]), sort=float(c["sort"]),
+      app_tables.catalog_text.add_row(key="cat:" + _s(c, "key"), title=_s(c, "title"), sort=_f(c, "sort"),
                                       body=_cat_body(c))
     for t in seed.TEXT_BLOCKS:
-      app_tables.catalog_text.add_row(key=str(t["key"]), title=str(t["title"]), body=str(t["body"]),
-                                      sort=float(t["sort"]))
+      app_tables.catalog_text.add_row(key=_s(t, "key"), title=_s(t, "title"), body=_s(t, "body"), sort=_f(t, "sort"))
   else:
     # Text blocks removed from the site
     for key in REMOVED_TEXT:
@@ -47,14 +80,14 @@ def _seed_services(overwrite=False):
         old.delete()
     # Text blocks added in later versions of the site
     for t in seed.TEXT_BLOCKS:
-      if app_tables.catalog_text.get(key=str(t["key"])) is None:
-        app_tables.catalog_text.add_row(key=str(t["key"]), title=str(t["title"]), body=str(t["body"]),
-                                        sort=float(t["sort"]))
+      if app_tables.catalog_text.get(key=_s(t, "key")) is None:
+        app_tables.catalog_text.add_row(key=_s(t, "key"), title=_s(t, "title"), body=_s(t, "body"),
+                                        sort=_f(t, "sort"))
 
 
 def _cat_body(c):
   # stored as: intro ||| note ||| how-it-works  (kept in one editable row)
-  return str(c["intro"]) + "\n|||\n" + str(c["note"]) + "\n|||\n" + str(c["how"])
+  return _s(c, "intro") + "\n|||\n" + _s(c, "note") + "\n|||\n" + _s(c, "how")
 
 
 def _split_cat(body):
@@ -280,10 +313,13 @@ def admin_apply_seed():
 
 
 def _seed_hash():
-  import hashlib
-  import json
-  data = [seed.CATEGORIES, seed.SERVICES, seed.PACKAGES, seed.TEXT_BLOCKS]
-  return hashlib.md5(json.dumps(data, sort_keys=True).encode("utf-8")).hexdigest()
+  """A short fingerprint of catalog_seed.py's content (FNV-1a), so the site can tell when the file changed.
+  Written in plain Python because the free plan's server sandbox has no hashlib."""
+  text = repr([seed.CATEGORIES, seed.SERVICES, seed.PACKAGES, seed.TEXT_BLOCKS])
+  h = 2166136261
+  for ch in text:
+    h = ((h ^ ord(ch)) * 16777619) & 0xFFFFFFFF
+  return "{:08x}-{}".format(h, len(text))
 
 
 def _sync_seed_if_changed():
@@ -302,43 +338,37 @@ def _apply_seed():
   """
   n = 0
   for s in seed.SERVICES:
-    s = cast(Any, s)
-    data = cast(Any, dict(category=str(s["category"]), name=str(s["name"]), summary=str(s["summary"]),
-                good_for=str(s["good_for"]), timeline=str(s["timeline"]), price_text=str(s["price_text"]),
-                details=str(s["details"]), sort=float(s["sort"])))
-    row = app_tables.services.get(key=str(s["key"]))
+    row = app_tables.services.get(key=_s(s, "key"))
     if row is None:
-      app_tables.services.add_row(key=str(s["key"]), visible=True, **data)
+      _add_service(s)
     else:
-      row.update(**data)
+      f = _service_fields(s)
+      row.update(category=f["category"], name=f["name"], summary=f["summary"], good_for=f["good_for"],
+                 timeline=f["timeline"], price_text=f["price_text"], details=f["details"], sort=f["sort"])
     n += 1
   for p in seed.PACKAGES:
-    p = cast(Any, p)
-    data = cast(Any, dict(name=str(p["name"]), best_for=str(p["best_for"]), items=list(p["items"]),
-                individual_price=str(p["individual_price"]), package_price=str(p["package_price"]),
-                sort=float(p["sort"])))
-    row = app_tables.packages.get(key=str(p["key"]))
+    row = app_tables.packages.get(key=_s(p, "key"))
     if row is None:
-      app_tables.packages.add_row(key=str(p["key"]), visible=True, **data)
+      _add_package(p)
     else:
-      row.update(**data)
+      f = _package_fields(p)
+      row.update(name=f["name"], best_for=f["best_for"], items=f["items"], individual_price=f["individual_price"],
+                 package_price=f["package_price"], sort=f["sort"])
     n += 1
   for c in seed.CATEGORIES:
-    c = cast(Any, c)
-    key = "cat:" + str(c["key"])
+    key = "cat:" + _s(c, "key")
     row = app_tables.catalog_text.get(key=key)
     if row is None:
-      app_tables.catalog_text.add_row(key=key, title=str(c["title"]), body=_cat_body(c), sort=float(c["sort"]))
+      app_tables.catalog_text.add_row(key=key, title=_s(c, "title"), body=_cat_body(c), sort=_f(c, "sort"))
     else:
-      row.update(title=str(c["title"]), body=_cat_body(c))
+      row.update(title=_s(c, "title"), body=_cat_body(c))
     n += 1
   for t in seed.TEXT_BLOCKS:
-    t = cast(Any, t)
-    row = app_tables.catalog_text.get(key=str(t["key"]))
+    row = app_tables.catalog_text.get(key=_s(t, "key"))
     if row is None:
-      app_tables.catalog_text.add_row(key=str(t["key"]), title=str(t["title"]), body=str(t["body"]), sort=float(t["sort"]))
+      app_tables.catalog_text.add_row(key=_s(t, "key"), title=_s(t, "title"), body=_s(t, "body"), sort=_f(t, "sort"))
     else:
-      row.update(title=str(t["title"]), body=str(t["body"]))
+      row.update(title=_s(t, "title"), body=_s(t, "body"))
     n += 1
   access.log(None, "Catalogue updated", "Applied catalog_seed.py ({} items)".format(n), by_admin=True)
   return n
