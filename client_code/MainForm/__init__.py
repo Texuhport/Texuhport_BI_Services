@@ -73,8 +73,17 @@ class MainForm(MainFormTemplate):
       else:
         content = PUBLIC.get(page, public_pages.home_page)(**kwargs)
     except Exception as e:
-      content = ui.card(ui.h2("Something went wrong"), ui.text(str(e)),
-                        ui.button("Back to home", lambda: self.go("home")))
+      msg = str(e)
+      if "AppTables" in msg or "app_tables" in msg:
+        # The database tables in anvil.yaml haven't been created in Anvil yet.
+        content = ui.card(
+          ui.h2("This site is still being set up"),
+          ui.text("Please check back soon."),
+          ui.muted("Admin: the database tables haven't been created yet. In the Anvil editor, open Data and accept "
+                   "the prompt to apply the schema from anvil.yaml, then reload."))
+      else:
+        content = ui.card(ui.h2("Something went wrong"), ui.text(msg),
+                          ui.button("Back to home", lambda: self.go("home")))
     self.content_panel.add_component(content, full_width_row=True)
     self.content_panel.add_component(public_pages.footer(), full_width_row=True)
     self._to_hash(page, kwargs)
