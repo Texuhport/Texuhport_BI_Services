@@ -4,7 +4,7 @@ Edit live content in Admin > Catalogue; this file is only used to fill empty tab
 
 CATEGORIES = [{'key': 'start',
   'title': 'Start here: Data Readiness Assessment',
-  'intro': "$1000 · 1 week. One fixed-price engagement that shows what your data can do, where it's at risk, "
+  'intro': "One fixed-price engagement that shows what your data can do, where it's at risk, "
            'and what to measure. If you book another project within 30 days, the fee is credited toward it.',
   'note': '',
   'how': '**How it works**\n'
