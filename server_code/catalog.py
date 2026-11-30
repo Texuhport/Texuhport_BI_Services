@@ -75,6 +75,7 @@ def _seed_agreements():
 def ensure_seeded():
   _seed_services()
   _seed_agreements()
+  _sync_seed_if_changed()
 
 
 # ---------- serialisers ----------
@@ -271,13 +272,34 @@ def admin_delete_testimonial(testimonial_id):
 
 @anvil.server.callable
 def admin_apply_seed():
+  access.require_admin()
+  ensure_seeded()
+  n = _apply_seed()
+  access.set_setting("seed_hash", _seed_hash())
+  return n
+
+
+def _seed_hash():
+  import hashlib
+  import json
+  data = [seed.CATEGORIES, seed.SERVICES, seed.PACKAGES, seed.TEXT_BLOCKS]
+  return hashlib.md5(json.dumps(data, sort_keys=True).encode("utf-8")).hexdigest()
+
+
+def _sync_seed_if_changed():
+  """When catalog_seed.py has been edited since it was last applied, copy it onto the live site."""
+  current = _seed_hash()
+  if access.setting("seed_hash") != current:
+    _apply_seed()
+    access.set_setting("seed_hash", current)
+
+
+def _apply_seed():
   """Copies the current catalog_seed.py into the live catalogue.
 
   Updates services, packages and text that exist in the file (matched by key) and adds any that are new.
-  Keeps show/hide settings, testimonials, and anything you added in the admin portal.
+  Keeps show/hide settings, testimonials, and anything added in the admin portal that isn't in the file.
   """
-  access.require_admin()
-  ensure_seeded()
   n = 0
   for s in seed.SERVICES:
     s = cast(Any, s)

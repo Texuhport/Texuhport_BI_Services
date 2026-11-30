@@ -1,7 +1,10 @@
 """Starting catalogue for the website, generated from the BI Services doc.
 
-Edit live content in Admin > Catalogue. If you edit this file instead, open Admin > Catalogue and click
-"Apply changes from catalog_seed.py" to copy your edits onto the live site."""
+How to change the website's services, packages and text from this file:
+  1. Edit the text below and save.
+  2. Stop and re-run the app (or reload the published site).
+Your changes are copied onto the site automatically the next time a page loads.
+(Anything edited in Admin > Catalogue that also appears in this file is replaced by this file's version.)"""
 
 CATEGORIES = [{'key': 'start',
   'title': 'Start here: Data Readiness Assessment',

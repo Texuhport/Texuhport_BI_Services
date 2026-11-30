@@ -512,7 +512,8 @@ def catalogue_tab(section="services", **kw):
   page.add_component(ui.spacer(24))
   page.add_component(ui.card(
     ui.text("Editing catalog_seed.py in the code?", bold=True),
-    ui.text("Changes to that file only reach the live site when you apply them here."),
+    ui.text("Edits to that file are copied onto the site automatically the next time a page loads. "
+            "This button does it straight away."),
     ui.row(ui.button("Apply changes from catalog_seed.py", apply_seed),
            ui.link("Rebuild the whole catalogue from the file", restore, role="muted"))))
   return page
