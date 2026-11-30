@@ -89,7 +89,7 @@ def row(*components, align="left", spacing="small"):
 
 def grid(components, width=300):
   """Lays cards out side by side, wrapping on small screens."""
-  f = FlowPanel(gap="medium")
+  f = FlowPanel(gap="medium", role="equal-height")
   for comp in components:
     f.add_component(comp, width=width)
   return f

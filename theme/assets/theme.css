@@ -833,3 +833,9 @@ a.anvil-role-gold, .anvil-role-gold a, .anvil-role-gold .link-text { color: #8F6
 
 .anvil-role-credentials { background: #FFFFFF; border-left: 4px solid #BF9000; padding: 16px 20px; margin: -8px 0 28px; box-shadow: 0 1px 3px rgba(19,35,58,.12); }
 .anvil-role-quote .label-text { font-size: 17px; font-style: italic; line-height: 1.5; color: #13233A; }
+
+/* Cards laid out side by side are all the height of the tallest card in their row */
+.flow-panel.anvil-role-equal-height > .flow-panel-gutter { align-items: stretch !important; }
+.flow-panel.anvil-role-equal-height > .flow-panel-gutter > .flow-panel-item { display: flex; flex-direction: column; }
+.flow-panel.anvil-role-equal-height > .flow-panel-gutter > .flow-panel-item > .anvil-role-card,
+.flow-panel.anvil-role-equal-height > .flow-panel-gutter > .flow-panel-item > .anvil-role-stat { flex: 1 1 auto; }
