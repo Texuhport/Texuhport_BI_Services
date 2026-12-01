@@ -986,16 +986,16 @@ TEXT_BLOCKS = [{'key': 'home_intro',
   'title': 'Proven methods, sized for local businesses',
   'body': 'The same methods large retailers, manufacturers and governments rely on, at a scale and price '
           'that fit a local business.\n'
-          '- Forecasting: Large retailers forecast demand so shelves stay stocked without over-ordering. I '
+          '- Forecasting: Large retailers forecast demand so shelves stay stocked without over-ordering. We '
           'do the same for your sales, bookings or inventory.\n'
           '- Customer segmentation: Big brands group customers by how they buy so they can keep the best '
-          'ones. I find your best customers and who is drifting away.\n'
-          '- Dashboards: Executives watch a handful of key numbers every day. I put yours on one screen that '
+          'ones. We find your best customers and who is drifting away.\n'
+          '- Dashboards: Executives watch a handful of key numbers every day. We put yours on one screen that '
           'updates itself.\n'
-          '- Anomaly detection: Banks flag unusual transactions the moment they happen. I flag refund '
+          '- Anomaly detection: Banks flag unusual transactions the moment they happen. We flag refund '
           'spikes, shrinkage and sudden sales drops.\n'
           '- Privacy by design: Hospitals and governments de-identify personal data before they analyse it. '
-          'I do the same before your data is used.',
+          'We do the same before your data is used.',
   'sort': 6}]
 
 AGREEMENTS = [{'key': 'terms',
