@@ -22,8 +22,7 @@ CATEGORIES = [{'key': 'start',
   'sort': 0},
  {'key': 'pipeline',
   'title': 'Data pipeline construction',
-  'intro': 'These services get your data clean, safe and in one place, which every analysis and forecast '
-           'below depends on.',
+  'intro': 'These services get your data clean, safe and in one place; a required first step for accurate business intelligence insights.',
   'note': 'Data sources clients typically add to a dashboard include social media, CRMs, HR and payroll, '
           'accounting, google status, utility bills, marketing channels, phone logs, inventory, bookings and '
           'tickets, orders and sales, donations, memberships, guest Wi-Fi use, booking calendar, competitor/ '
@@ -988,8 +987,8 @@ TEXT_BLOCKS = [{'key': 'home_intro',
           'that fit a local business.\n'
           '- Forecasting: Large retailers forecast demand so shelves stay stocked without over-ordering. We '
           'do the same for your sales, bookings or inventory.\n'
-          '- Customer segmentation: Big brands group customers by how they buy so they can keep the best '
-          'ones. We find your best customers and who is drifting away.\n'
+          '- Customer segmentation: Big brands group customers by how they buy so they can keep the ones that convert again and again.'
+          ' We find your best customers and who is drifting away.\n'
           '- Dashboards: Executives watch a handful of key numbers every day. We put yours on one screen that '
           'updates itself.\n'
           '- Anomaly detection: Banks flag unusual transactions the moment they happen. We flag refund '
