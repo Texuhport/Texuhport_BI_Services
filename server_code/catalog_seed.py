@@ -13,11 +13,11 @@ CATEGORIES = [{'key': 'start',
   'note': '',
   'how': '**How it works**\n'
          '1. We meet for a short kick-off call and list every system you keep data in.\n'
-         '2. You give read-only access or exports; I review quality, gaps and privacy risk.\n'
-         '3. We run the 90-minute KPI workshop together.\n'
+         '2. You give read-only access or exports; We review quality, gaps and privacy risk.\n'
+         '3. We run the 90-minute KPWe workshop together.\n'
          '4. You get a written roadmap with a quote for each recommended service.\n'
          '\n'
-         "**What I'll need from you:** a list of the tools you use (POS, booking, accounting, spreadsheets, "
+         "**What We'll need from you:** a list of the tools you use (POS, booking, accounting, spreadsheets, "
          'social media) and exports or read-only access to them.',
   'sort': 0},
  {'key': 'pipeline',
@@ -25,17 +25,17 @@ CATEGORIES = [{'key': 'start',
   'intro': 'These services get your data clean, safe and in one place; a required first step for accurate business intelligence insights.',
   'note': 'Clients typically include these data sources on their dashboards: \nSocial media, CRMs, HR and payroll, '
           'accounting, google status, utility bills, marketing channels, phone logs, inventory, bookings and '
-          'tickets, orders and sales, donations, memberships, guest Wi-Fi use, booking calendar, competitor/ '
+          'tickets, orders and sales, donations, memberships, guest Wi-FWe use, booking calendar, competitor/ '
           'resale pricing, service records, financing/ payment plans, and public data such as weather, '
           'interest rates, stock data, gas prices, census, local sports fixtures or results, and local '
           'events.',
   'how': '**How it works**\n'
          '1. We confirm which sources are in scope (usually from your Data Readiness Assessment).\n'
-         '2. I clean, merge and structure the data, or build the program or dashboard.\n'
+         '2. We clean, merge and structure the data, or build the program or dashboard.\n'
          '3. You review a working version and ask for changes.\n'
-         '4. I hand over the finished result with a short walkthrough for your team.\n'
+         '4. We hand over the finished result with a short walkthrough for your team.\n'
          '\n'
-         "**What I'll need from you:** exports or read-only access to each data source, and a contact who "
+         "**What We'll need from you:** exports or read-only access to each data source, and a contact who "
          'can answer questions about how the data is entered.',
   'sort': 1},
  {'key': 'support',
@@ -44,7 +44,7 @@ CATEGORIES = [{'key': 'start',
            "days' notice.",
   'note': 'Unused retainer hours roll over for one month.',
   'how': '**How it works**\n'
-         'Monthly services start once your dashboard or reports are built. Each month I keep them running, '
+         'Monthly services start once your dashboard or reports are built. Each month We keep them running, '
          'check the numbers against your source systems, and use your retainer hours on whatever you need '
          'most.\n'
          '\n'
@@ -57,10 +57,10 @@ CATEGORIES = [{'key': 'start',
   'note': '',
   'how': '**How it works**\n'
          '1. We agree on the question you want answered.\n'
-         '2. I analyse your sales, customer and product data.\n'
+         '2. We analyse your sales, customer and product data.\n'
          '3. You get a plain-language report with clear recommendations, plus a walkthrough call.\n'
          '\n'
-         "**What I'll need from you:** transaction or order history (ideally 12 months or more), product and "
+         "**What We'll need from you:** transaction or order history (ideally 12 months or more), product and "
          'price lists, and any loyalty or customer data you keep. Personal data is de-identified first.',
   'sort': 3},
  {'key': 'operations',
@@ -68,13 +68,13 @@ CATEGORIES = [{'key': 'start',
   'intro': 'These projects cut waste, match staffing to demand, and flag problems before they get expensive.',
   'note': 'Workforce analysis uses team-level patterns only and never tracks individual employees. If your '
           'business has 25 or more employees in Ontario, you will need a written electronic monitoring '
-          'policy; I can help you check what yours covers.',
+          'policy; we can help you check what yours covers.',
   'how': '**How it works**\n'
          '1. We agree on the decision you are trying to make.\n'
-         '2. I analyse your scheduling, sales, cost or transaction data.\n'
+         '2. We analyse your scheduling, sales, cost or transaction data.\n'
          '3. You get a report or adjustable model, plus a walkthrough call.\n'
          '\n'
-         "**What I'll need from you:** the relevant exports (schedules, payroll summaries, sales, costs or "
+         "**What We'll need from you:** the relevant exports (schedules, payroll summaries, sales, costs or "
          'transactions). Workforce analysis uses team-level patterns only.',
   'sort': 4},
  {'key': 'marketing',
@@ -82,11 +82,11 @@ CATEGORIES = [{'key': 'start',
   'intro': 'These services show which marketing works, how people find you, and what they say about you.',
   'note': '',
   'how': '**How it works**\n'
-         '1. I review your website tracking, ad accounts, search listings and reviews.\n'
-         '2. I measure what is working and where people drop off.\n'
+         '1. We review your website tracking, ad accounts, search listings and reviews.\n'
+         '2. We measure what is working and where people drop off.\n'
          '3. You get a short report with fixes ranked by impact, plus a walkthrough call.\n'
          '\n'
-         "**What I'll need from you:** access to your website analytics, ad accounts and Google Business "
+         "**What We'll need from you:** access to your website analytics, ad accounts and Google Business "
          'Profile, or exports from them.',
   'sort': 5},
  {'key': 'forecasts',
@@ -95,12 +95,12 @@ CATEGORIES = [{'key': 'start',
            'which ones your data can support today.',
   'note': '',
   'how': '**How it works**\n'
-         '1. I check that your history is long and clean enough (12–24 months works best).\n'
-         '2. I build and test the forecast against your past results.\n'
+         '1. We check that your history is long and clean enough (12–24 months works best).\n'
+         '2. We build and test the forecast against your past results.\n'
          '3. You get the forecast with a plain-language summary and how far to trust it.\n'
          '4. Optional monthly updates keep it current as new data comes in.\n'
          '\n'
-         "**What I'll need from you:** historical data for the thing being forecast, such as sales, "
+         "**What We'll need from you:** historical data for the thing being forecast, such as sales, "
          'bookings, attendance, invoices or costs.',
   'sort': 6},
  {'key': 'alerts',
@@ -110,7 +110,7 @@ CATEGORIES = [{'key': 'start',
   'note': 'Book three or more alerts and the setup fees are waived.',
   'how': '**How it works**\n'
          '1. We choose what to watch: your products, suppliers, area, competitors or industry.\n'
-         '2. I set up the monitoring and decide with you how often alerts arrive.\n'
+         '2. We set up the monitoring and decide with you how often alerts arrive.\n'
          '3. Alerts are sent by email or text, and can also feed into your reports or dashboard.\n'
          '\n'
          '**Good to know:** book three or more alerts and the setup fees are waived.',
@@ -131,7 +131,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
              '- Re-identification risk check: a review of customer and employee fields that could identify '
              'someone, including combinations like postal code + age + job title, and a plain-language '
              'rating for each data set.\n'
-             '- KPI workshop: a 90-minute session with you and/or chosen members of your team to choose the '
+             '- KPWe workshop: a 90-minute session with you and/or chosen members of your team to choose the '
              '5–8 numbers that matter most to your business and how to measure them. You’d be surprised what '
              'you’re already measuring that you might not be aware of.\n'
              '- Roadmap: a short written report ranking which services would pay off first, with a quote for '
@@ -231,7 +231,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 10,
   'good_for': '',
   'timeline': '',
-  'summary': 'Did that discount actually make money? Where can I raise prices without losing sales?',
+  'summary': 'Did that discount actually make money? Where can We raise prices without losing sales?',
   'price_text': 'Starting from $1000'},
  {'key': 'product-mix-basket-analysis-menu-engineering',
   'category': 'customer',
@@ -249,7 +249,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 12,
   'good_for': '',
   'timeline': '',
-  'summary': 'Which products should I feature this week (in the window, on the specials board, on the '
+  'summary': 'Which products should We feature this week (in the window, on the specials board, on the '
              'homepage or on social), based on margin, sell-through, stock levels and season?',
   'price_text': '$500 one-time or $2000/ year for monthly updates'},
  {'key': 'workforce-scheduling-analytics',
@@ -268,7 +268,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 14,
   'good_for': '',
   'timeline': '',
-  'summary': 'Am I over- or under-staffed by hour and day, and what is labour costing me as a share of '
+  'summary': 'Am We over- or under-staffed by hour and day, and what is labour costing me as a share of '
              'sales?',
   'price_text': 'Starting from $1000'},
  {'key': 'business-scenarios-break-even-models',
@@ -278,7 +278,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 15,
   'good_for': '',
   'timeline': '',
-  'summary': 'What happens if rent goes up 10%, I add a product line, or I hire another person? Delivered as '
+  'summary': 'What happens if rent goes up 10%, We add a product line, or We hire another person? Delivered as '
              'a model you can adjust yourself',
   'price_text': 'Starting from $1000'},
  {'key': 'anomaly-detection-alerts',
@@ -308,12 +308,12 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 18,
   'good_for': '',
   'timeline': '',
-  'summary': 'Is my website tracking set up correctly, and am I recording the actions that matter (calls, '
+  'summary': 'Is my website tracking set up correctly, and am We recording the actions that matter (calls, '
              'bookings, purchases)?',
   'price_text': '$300 audit; $750 full setup'},
  {'key': 'ad-spend-roi-attribution',
   'category': 'marketing',
-  'name': 'Ad spend ROI & attribution',
+  'name': 'Ad spend ROWe & attribution',
   'details': '',
   'sort': 19,
   'good_for': '',
@@ -328,17 +328,17 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 20,
   'good_for': '',
   'timeline': '',
-  'summary': 'How do I rank for "near me" searches, and how are people using my Google Business Profile?',
+  'summary': 'How do We rank for "near me" searches, and how are people using my Google Business Profile?',
   'price_text': '$500 one-time, or $200/month tracking'},
  {'key': 'ai-search-visibility-analysis',
   'category': 'marketing',
-  'name': 'AI search visibility analysis',
+  'name': 'AWe search visibility analysis',
   'details': '',
   'sort': 21,
   'good_for': '',
   'timeline': '',
-  'summary': "When people ask ChatGPT, Gemini, Perplexity or Google's AI Overviews for a business like mine, "
-             'do I come up, and what can I fix?',
+  'summary': "When people ask ChatGPT, Gemini, Perplexity or Google's AWe Overviews for a business like mine, "
+             'do We come up, and what can We fix?',
   'price_text': '$1000 audit'},
  {'key': 'sentiment-analysis',
   'category': 'marketing',
@@ -357,7 +357,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 23,
   'good_for': 'Retail, restaurants, venues, e-commerce',
   'timeline': '',
-  'summary': 'How many tickets, products or services will I sell next week, month or season?',
+  'summary': 'How many tickets, products or services will We sell next week, month or season?',
   'price_text': '$500 to build, $100/ month to update data'},
  {'key': 'attendance-foot-traffic',
   'category': 'forecasts',
@@ -393,7 +393,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 27,
   'good_for': 'Seasonal and growing businesses',
   'timeline': '',
-  'summary': 'When will cash run tight, and how many months can I cover?',
+  'summary': 'When will cash run tight, and how many months can We cover?',
   'price_text': '$1000 to build, $100/ month to update data'},
  {'key': 'inventory-demand-reorder-points',
   'category': 'forecasts',
@@ -402,7 +402,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 28,
   'good_for': 'Retail, restaurants, distributors',
   'timeline': '',
-  'summary': 'How much should I order, and when, to avoid stockouts and overstock?',
+  'summary': 'How much should We order, and when, to avoid stockouts and overstock?',
   'price_text': '$1000 to build, $100/ month to update data'},
  {'key': 'seasonal-weather-driven-demand',
   'category': 'forecasts',
@@ -411,7 +411,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 29,
   'good_for': 'Patios, garden centres, cafes, outdoor events',
   'timeline': '',
-  'summary': "How do holidays, weather and local events change what I'll sell?",
+  'summary': "How do holidays, weather and local events change what We'll sell?",
   'price_text': '$1500 to build, $100/ month to update data'},
  {'key': 'labour-hours-needed',
   'category': 'forecasts',
@@ -447,7 +447,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 33,
   'good_for': 'Gyms, clubs, subscription boxes, software',
   'timeline': '',
-  'summary': 'How many members will I gain and lose, and what will monthly recurring revenue be?',
+  'summary': 'How many members will We gain and lose, and what will monthly recurring revenue be?',
   'price_text': '$2000 to build, $100/ month to update data'},
  {'key': 'customer-lifetime-value',
   'category': 'forecasts',
@@ -519,7 +519,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 41,
   'good_for': 'Retail, restaurants, e-commerce',
   'timeline': '',
-  'summary': 'How much extra will this promotion sell before I run it?',
+  'summary': 'How much extra will this promotion sell before We run it?',
   'price_text': '$3500 to build, $100/ month to update data'},
  {'key': 'product-part-recalls',
   'category': 'alerts',
@@ -671,9 +671,9 @@ PACKAGES = [{'key': 'foundations',
   'best_for': 'Any business that wants more customers from search and ads',
   'items': ['Data Readiness Assessment',
             'GA4 & tracking full setup',
-            'Ad spend ROI & attribution',
+            'Ad spend ROWe & attribution',
             'Local SEO analytics (one-time)',
-            'AI search visibility analysis'],
+            'AWe search visibility analysis'],
   'individual_price': '$2,750',
   'package_price': '$2,500',
   'sort': 3},
@@ -774,7 +774,7 @@ PACKAGES = [{'key': 'foundations',
             'Data cleanup & migration',
             'De-identification',
             'Lead & pipeline conversion forecast',
-            'Ad spend ROI & attribution'],
+            'Ad spend ROWe & attribution'],
   'individual_price': '$4,700',
   'package_price': '$4,250',
   'sort': 12},
@@ -1042,5 +1042,5 @@ SETTINGS = {'admin_email': 'demioyebanji@outlook.com',
                          'invoice number. Card payments are coming soon.',
  'footer_text': 'Texuhport Business Intelligence Services · Operating in Etobicoke & Mississauga',
  'consultation_note': 'Online booking is coming soon. For now, suggest up to three times that suit you and '
-                      "I'll confirm one by email."}
+                      "We'll confirm one by email."}
 
