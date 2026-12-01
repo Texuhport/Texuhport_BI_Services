@@ -40,7 +40,7 @@ CATEGORIES = [{'key': 'start',
   'sort': 1},
  {'key': 'support',
   'title': 'Ongoing support',
-  'intro': 'Monthly services keep your reports flowing and your dashboards working. You can cancel with 30 '
+  'intro': 'Monthly services keep your reports flowing and your data pipeline maintained. You can cancel with 30 '
            "days' notice.",
   'note': 'Unused retainer hours roll over for one month.',
   'how': '**How it works**\n'
