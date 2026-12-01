@@ -87,7 +87,7 @@ def home_page(**kw):
 
   hero = ColumnPanel(role="hero")
   hero.add_component(ui.text("OPERATING IN ETOBICOKE & MISSISSAUGA", role="gold", bold=True))
-  hero.add_component(ui.h1("Turn the data you already have into decisions."))
+  hero.add_component(ui.h1("Enterprise-level decision-making at any scale."))
   hero.add_component(ui.text(t.get("home_intro", {}).get("body", "")))
   hero.add_component(ui.row(
     ui.button("Explore services", lambda: state.go("services")),

@@ -954,17 +954,15 @@ SEGMENTS = [{'name': 'Car dealerships',
 
 TEXT_BLOCKS = [{'key': 'home_intro',
   'title': 'Business intelligence',
-  'body': 'Business intelligence is the ability to use analytical evidence to drive business decisions. It’s '
-          'what allows major corporations in all industries to remain competitive, cutting-edge, and cash '
-          'flow positive.  Our business intelligence services cover 5 phases:',
+  'body': "Business intelligence uses analytical evidence to drive business decisions. It’s what allows major corporations in all industries to remain competitive, cutting-edge, and cashflow positive.",
   'sort': 0},
  {'key': 'phases',
   'title': 'Our business intelligence services cover 5 phases',
-  'body': '- Assess: find out what data you have and what it can tell you.\n'
-          '- Clean: get your data into one reliable place in a format that works for your business needs.\n'
-          '- Display: a dashboard that pulls your sources together.\n'
-          '- Predict: forecasts and deeper analysis built on clean data.\n'
-          '- Connect: reports, maintenance and an analyst on call.',
+  'body': '- Assess: Identify what data you have and what it can tell you.\n'
+          '- Clean: Organize your data into one reliable location in a format that works for your business needs.\n'
+          '- Display: Access a dashboard that pulls your all your data sources and KPIs together.\n'
+          '- Predict: Forecasts, alerts, and deeper analysis built on clean data.\n'
+          '- Connect: Reports, maintenance and an analyst on call.',
   'sort': 1},
  {'key': 'pricing_note',
   'title': 'Pricing',
