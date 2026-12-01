@@ -852,3 +852,9 @@ a.anvil-role-gold, .anvil-role-gold a, .anvil-role-gold .link-text { color: #8F6
 .flow-panel[class*="anvil-role-grid-"] { margin-bottom: 24px; }
 /* Keep long lines of text readable on very wide screens */
 .anvil-role-hero .label-text, .anvil-role-hero .rich-text { max-width: 900px; display: inline-block; }
+
+/* Keep the menu clear of the free plan's Anvil badge in the top-right corner (safe to remove after upgrading) */
+.app-bar { position: relative; z-index: 5; padding-right: 160px; }
+@media (max-width: 768px) { .app-bar { padding-right: 12px; } .app-bar > .app-bar-nav { margin-top: 40px; } }
+/* Account buttons shown at the top of the console and admin pages */
+.anvil-role-account-bar { margin-bottom: 8px; }

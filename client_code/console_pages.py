@@ -39,6 +39,7 @@ def console_page(tab="overview", **kw):
     page.add_component(ui.card(ui.text("Your session has ended. Please sign in again."),
                                ui.button("Sign in", lambda: state.sign_in())))
     return page
+  page.add_component(ui.account_bar("console"))
   page.add_component(ui.h1("Welcome{}".format(", " + u["name"] if u.get("name") else "")))
   if u.get("business_name"):
     page.add_component(ui.muted(u["business_name"]))
