@@ -960,7 +960,7 @@ TEXT_BLOCKS = [{'key': 'home_intro',
   'title': 'Our business intelligence services cover 5 phases',
   'body': '- Assess: Identify what data you have and what it can tell you.\n'
           '- Clean: Organize your data into one reliable location in a format that works for your business needs.\n'
-          '- Display: Access a dashboard that pulls your all your data sources and KPIs together.\n'
+          '- Display: Access a dashboard that pulls all your data sources and KPIs together.\n'
           '- Predict: Forecasts, alerts, and deeper analysis built on clean data.\n'
           '- Connect: Reports, maintenance and an analyst on call.',
   'sort': 1},
