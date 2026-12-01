@@ -147,10 +147,10 @@ color_scheme:
       - {color: '#616161', name: Secondary 700}
       name: Grey
 roles:
-- name: tabs
-  components: [FlowPanel]
-- name: account-bar
-  components: [FlowPanel]
+- components: [FlowPanel]
+  name: tabs
+- components: [FlowPanel]
+  name: account-bar
 - components: [FlowPanel]
   name: grid-200
 - components: [FlowPanel]

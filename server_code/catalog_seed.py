@@ -23,7 +23,7 @@ CATEGORIES = [{'key': 'start',
  {'key': 'pipeline',
   'title': 'Data pipeline construction',
   'intro': 'These services get your data clean, safe and in one place; a required first step for accurate business intelligence insights.',
-  'note': 'Data sources clients typically add to a dashboard include social media, CRMs, HR and payroll, '
+  'note': 'Clients typically include these data sources on their dashboards: \nSocial media, CRMs, HR and payroll, '
           'accounting, google status, utility bills, marketing channels, phone logs, inventory, bookings and '
           'tickets, orders and sales, donations, memberships, guest Wi-Fi use, booking calendar, competitor/ '
           'resale pricing, service records, financing/ payment plans, and public data such as weather, '
@@ -166,7 +166,7 @@ SERVICES = [{'key': 'data-readiness-assessment',
   'sort': 3,
   'good_for': '',
   'timeline': '2–4 weeks',
-  'summary': 'One dashboard that brings your data sources together, prioritizing your chosen KPIs',
+  'summary': 'One dashboard that brings your data sources together, prioritizing your chosen KPIs. ',
   'price_text': 'Starting at $1,500 for the build and $100 per data source'},
  {'key': 'automated-email-reports',
   'category': 'support',
