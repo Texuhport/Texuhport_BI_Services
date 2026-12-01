@@ -126,7 +126,7 @@ def link(label, handler, role="gold"):
 
 def tabs(items, selected, on_select):
   """items: list of (key, label). Returns a row of tab links."""
-  f = FlowPanel(gap="none")
+  f = FlowPanel(gap="small", role="tabs")
   for key, label in items:
     l = Link(text=label, role="tab-selected" if key == selected else "tab")
     l.set_event_handler("click", lambda k=key, **e: on_select(k))
