@@ -36,12 +36,17 @@ def is_approved():
 def sign_in(signup=False):
   global user
   if signup:
-    u = anvil.users.signup_with_form(allow_cancel=True)
+    from . import signup as signup_form
+    new_user = signup_form.signup_dialog()
+    if not new_user:
+      return False
+    user = new_user
   else:
-    u = anvil.users.login_with_form(allow_cancel=True, show_signup_option=True, allow_remembered=True)
-  if not u:
-    return False
-  user = anvil.server.call("ensure_profile")
+    # Sign-up goes through our own form (business details + agreements), so it's not offered here.
+    u = anvil.users.login_with_form(allow_cancel=True, show_signup_option=False, allow_remembered=True)
+    if not u:
+      return False
+    user = anvil.server.call("ensure_profile")
   if main is not None:
     main.build_nav()
     main.go("admin" if is_admin() else "console")

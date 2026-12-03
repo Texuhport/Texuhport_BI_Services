@@ -33,6 +33,73 @@ def whoami():
   return _whoami(anvil.users.get_user())
 
 
+@anvil.server.callable
+def get_signup_agreements():
+  """The agreements a new client accepts when they create an account (readable without signing in)."""
+  catalog.ensure_seeded()
+  return [{"id": a.get_id(), "title": a["title"], "version": a["version"], "body": a["body"] or ""}
+          for a in app_tables.agreements.search(tables.order_by("sort")) if a["required"]]
+
+
+SIGNUP_REQUIRED = [("business_name", "business name"), ("business_type", "type of business"),
+                   ("contact_name", "name"), ("city", "city"), ("website", "website")]
+
+
+@anvil.server.callable
+def sign_up(email, password, details, agreed):
+  """Creates the account, signs the person in, saves their business profile and records the agreements."""
+  email = (email or "").strip().lower()
+  details = details or {}
+  if "@" not in email or "." not in email.split("@")[-1]:
+    raise Exception("Please enter a valid email address.")
+  if len(password or "") < 8:
+    raise Exception("Please choose a password of at least 8 characters.")
+  for key, label in SIGNUP_REQUIRED:
+    if not str(details.get(key) or "").strip():
+      raise Exception("Please enter your {}.".format(label))
+  if not agreed:
+    raise Exception("Please agree to the Terms of Service and the Privacy & Data Handling policy.")
+
+  try:
+    user = anvil.users.signup_with_email(email, password, remember=True)
+  except anvil.users.UserExists:
+    raise Exception("There's already an account for {}. Please sign in instead.".format(email))
+  except anvil.users.PasswordNotAcceptable as e:
+    raise Exception("That password can't be used: {}".format(e))
+  if user is None:
+    raise Exception("Your account couldn't be created. Please try again.")
+
+  user["role"] = access.CLIENT
+  user["name"] = str(details.get("contact_name") or "").strip()
+  catalog.ensure_seeded()
+  profile = access.get_profile(user)
+  if profile is None:
+    profile = app_tables.profiles.add_row(user=user, status=access.PENDING, created=access.now(), intake={})
+  profile.update(business_name=str(details.get("business_name") or "").strip(),
+                 business_type=str(details.get("business_type") or ""),
+                 contact_name=str(details.get("contact_name") or "").strip(),
+                 city=str(details.get("city") or "").strip(),
+                 phone=str(details.get("phone") or "").strip(),
+                 address=str(details.get("address") or "").strip(),
+                 website=str(details.get("website") or "").strip())
+
+  signed_name = profile["contact_name"]
+  titles = []
+  for a in app_tables.agreements.search(required=True):
+    app_tables.acceptances.add_row(user=user, agreement=a, version=a["version"], signed_name=signed_name,
+                                   accepted_at=access.now())
+    titles.append("{} (version {})".format(a["title"], a["version"]))
+  access.log(user, "Signed up", "{} · {}".format(profile["business_name"], profile["business_type"]))
+  if titles:
+    access.log(user, "Agreed at sign-up", ", ".join(titles))
+  access.notify_admin("New sign-up: " + profile["business_name"],
+                      "{} ({}) from {} created an account and is waiting for approval.\n"
+                      "Business type: {}\nPhone: {}\nWebsite: {}".format(
+                        profile["business_name"], email, profile["city"], profile["business_type"],
+                        profile["phone"] or "not given", profile["website"]))
+  return _whoami(user)
+
+
 @anvil.server.callable(require_user=True)
 def ensure_profile():
   """Called after every sign-in. Creates the business profile the first time."""

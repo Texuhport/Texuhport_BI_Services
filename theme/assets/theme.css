@@ -862,3 +862,5 @@ a.anvil-role-tab-selected .link-text { color: #13233A; font-weight: 700; }
 @media (max-width: 768px) { .app-bar { padding-right: 12px; } .app-bar > .app-bar-nav { margin-top: 40px; } }
 /* Account buttons shown at the top of the console and admin pages */
 .anvil-role-account-bar { margin-bottom: 8px; }
+
+.anvil-role-error-text .label-text { color: #A12622; font-weight: 600; }
