@@ -6,7 +6,7 @@ from datetime import date
 
 from . import state
 from . import ui
-from .console_pages import BUSINESS_TYPES
+from .console_pages import BUSINESS_TYPES, SYSTEMS
 
 TABS = [
   ("dashboard", "Dashboard"),
@@ -140,7 +140,8 @@ def client_detail(user_id=None, **kw):
     ui.text("Other systems: {}".format(intake.get("other_systems") or "—")),
     ui.text("Goals: {}".format(intake.get("goals") or "—")),
     ui.text("Private notes: {}".format(p.get("admin_notes") or "—"), role="muted"),
-    ui.button("Edit profile", lambda: _edit_profile(user_id, p), role="raised")))
+    ui.row(ui.button("Edit profile, systems & goals", lambda: _edit_profile(user_id, p), role="raised"),
+           ui.button("Edit private notes", lambda: _edit_notes(user_id, p), role="raised"))))
 
   # consultations
   sec = ui.card(ui.text("Consultations", role="section-title"))
@@ -202,6 +203,10 @@ def client_detail(user_id=None, **kw):
 
 def _edit_profile(user_id, p):
   intake = p.get("intake") or {}
+  boxes = [CheckBox(text=x, checked=x in (intake.get("systems") or [])) for x in SYSTEMS]
+  systems_panel = ColumnPanel()
+  for b in boxes:
+    systems_panel.add_component(b)
   vals = ui.form_dialog("Edit profile", [
     ("business_name", "Business name", ui.textbox(p.get("business_name"))),
     ("business_type", "Type of business", ui.dropdown(BUSINESS_TYPES, p.get("business_type"))),
@@ -210,12 +215,34 @@ def _edit_profile(user_id, p):
     ("address", "Address", ui.textbox(p.get("address"))),
     ("city", "City", ui.textbox(p.get("city"))),
     ("website", "Website", ui.textbox(p.get("website"))),
-    ("admin_notes", "Private notes (never shown to the client)", ui.textarea(p.get("admin_notes"))),
+    ("employees", "Employees", ui.numberbox(intake.get("employees"))),
+    ("locations", "Locations", ui.numberbox(intake.get("locations"))),
+    ("systems", "Systems they use", systems_panel),
+    ("other_systems", "Other systems", ui.textbox(intake.get("other_systems"))),
+    ("goals", "Their goals", ui.textarea(intake.get("goals"), "", 90)),
+    ("admin_notes", "Private notes (never shown to the client)", ui.textarea(p.get("admin_notes"), "", 120)),
   ])
   if vals is None:
     return
-  vals["intake"] = intake
+  new_intake = dict(intake)
+  new_intake.update(employees=vals.pop("employees"), locations=vals.pop("locations"),
+                    systems=[b.text for b in boxes if b.checked],
+                    other_systems=vals.pop("other_systems"), goals=vals.pop("goals"))
+  vals.pop("systems", None)
+  vals["intake"] = new_intake
   ok, _ = ui.call("admin_save_profile", user_id, vals)
+  if ok:
+    ui.notify("Profile saved.")
+    _open_client(user_id)
+
+
+def _edit_notes(user_id, p):
+  vals = ui.form_dialog("Private notes", [
+    ("admin_notes", "Never shown to the client", ui.textarea(p.get("admin_notes"), "", 200)),
+  ])
+  if vals is None:
+    return
+  ok, _ = ui.call("admin_save_profile", user_id, {"admin_notes": vals["admin_notes"]})
   if ok:
     _open_client(user_id)
 
