@@ -147,8 +147,8 @@ color_scheme:
       - {color: '#616161', name: Secondary 700}
       name: Grey
 roles:
-- name: error-text
-  components: [Label]
+- components: [Label]
+  name: error-text
 - components: [FlowPanel]
   name: tabs
 - components: [FlowPanel]
