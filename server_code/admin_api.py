@@ -360,7 +360,7 @@ def admin_delete_agreement(agreement_id):
 
 # ---------- settings ----------
 
-SETTING_KEYS = ["admin_email", "payment_instructions", "footer_text", "consultation_note"]
+SETTING_KEYS = ["admin_email", "payment_instructions", "footer_text", "consultation_note", "calendly_url"]
 
 
 @anvil.server.callable

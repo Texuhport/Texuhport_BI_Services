@@ -90,7 +90,7 @@ def overview_tab():
                          ui.time_label(when), ui.link("View consultations", lambda: state.go("console", tab="consultations"))))
   else:
     cards.append(ui.card(ui.text("Consultations", role="section-title"), ui.text("Nothing booked yet."),
-                         ui.button("Request a consultation", lambda: state.go("console", tab="consultations"))))
+                         ui.button("Book a consultation", lambda: state.go("console", tab="consultations"))))
   cards.append(ui.card(ui.text("Requests", role="section-title"),
                        ui.text("{} open".format(d["open_requests"])),
                        ui.link("Send a request", lambda: state.go("console", tab="requests"))))
@@ -183,8 +183,25 @@ def consultations_tab():
       ui.notify("Request sent. I'll confirm a time by email.")
       state.go("console", tab="consultations")
 
-  form = ui.card(ui.h2("Request a consultation"))
-  if ok2 and settings.get("consultation_note"):
+  calendly_url = (settings or {}).get("calendly_url") if ok2 else ""
+  if calendly_url:
+    from . import calendly_embed
+
+    def booked(info):
+      when = ui.fmt_dt(info["scheduled_at"]) if info.get("scheduled_at") else "the time you chose"
+      alert("You're booked for {}. Calendly has emailed you the details.".format(when), title="Consultation booked")
+      state.go("console", tab="consultations")
+
+    u = state.user or {}
+    page.add_component(ui.card(
+      ui.h2("Book a consultation"),
+      ui.muted("Pick a time that suits you. Your name and email are filled in for you."),
+      calendly_embed.calendar(calendly_url, u.get("name"), u.get("email"), booked)))
+
+  form = ui.card(ui.h2("Can't find a time that works?" if calendly_url else "Request a consultation"))
+  if calendly_url:
+    form.add_component(ui.muted("Suggest up to three times instead and I'll confirm one by email."))
+  elif ok2 and settings.get("consultation_note"):
     form.add_component(ui.muted(settings["consultation_note"]))
   form.add_component(ui.field("What would you like to talk about?", topic))
   form.add_component(ui.field("Details", detail))
@@ -203,6 +220,8 @@ def consultations_tab():
                    ui.muted("{} · requested {}".format(c["meeting_type"], ui.fmt_date(c["created"]))))
     if c["scheduled_at"]:
       card.add_component(ui.row(ui.text("Booked for:"), ui.time_label(ui.fmt_dt(c["scheduled_at"]))))
+    elif c.get("calendly"):
+      card.add_component(ui.muted("Booked on Calendly. Check your email for the time and meeting link."))
     elif c["preferred_times"]:
       card.add_component(ui.muted("You suggested: " + "; ".join(str(t) for t in c["preferred_times"])))
     if c["location"]:

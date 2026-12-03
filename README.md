@@ -14,7 +14,7 @@ Website, client console and admin portal for Texuhport Business Intelligence Ser
 **Client console** (after sign-up)
 - Overview
 - My business: store information and an intake questionnaire
-- Consultations: request a consultation with up to 3 preferred times (online booking calendar to come)
+- Consultations: book a time on the embedded Calendly calendar, or suggest up to 3 times
 - Requests: questions, service changes, store-information updates, billing questions
 - Documents & data: upload CSVs and documents, download files you share with them *(after approval)*
 - Agreements: read and sign the Terms and Privacy agreements, with name, date and version recorded
@@ -40,11 +40,15 @@ Website, client console and admin portal for Texuhport Business Intelligence Ser
 5. **Check Admin → Settings**: notification email and payment instructions.
 6. **Have a lawyer review the agreements** (Admin → Agreements). They're marked as drafts.
 
+## Calendly booking
+1. **Admin → Settings → Calendly booking link**: paste your event link (e.g. `https://calendly.com/your-name/consultation`). Clients then book from the calendar in **Console → Consultations**, with their name and email filled in, and each booking is recorded against their account.
+2. **Optional, for times, meeting links and cancellations in the admin portal**: in Calendly go to *Integrations & apps → API & Webhooks* and create a personal access token. In the Anvil editor open **App Secrets**, add a secret named `calendly_token` and paste the token there (never into the code). Then use **Sync with Calendly** on Admin → Consultations. Sync also imports bookings clients made straight from your Calendly link, matched to their account by email.
+
 ## Free plan notes
 - Anvil shows its banner on the site and doesn't allow a custom domain until you upgrade.
 - Outgoing email has a small monthly quota. If it runs out, actions still work and only the notification emails are skipped.
 - File uploads count toward the plan's data storage (max 20 MB per file in the app).
-- Not built yet: card payments (Stripe), online booking calendar, automatic reminders (needs Scheduled Tasks on a paid plan).
+- Not built yet: card payments (Stripe), automatic reminders (needs Scheduled Tasks on a paid plan).
 
 ## Code map
 ```
@@ -57,12 +61,15 @@ client_code/
   public_pages.py          home, services, packages, package finder
   console_pages.py         client console
   admin_pages.py           admin portal
+  calendly_embed.py        embedded Calendly calendar
+  signup.py                the Create account form
 server_code/
   access.py                sign-in and permission checks, activity log, email
   catalog.py               catalogue (public + admin editing)
   catalog_seed.py          starting catalogue from the services doc
   client_api.py            client console functions (own data only)
   admin_api.py             admin functions (admin only)
+  calendly.py              Calendly bookings and sync
 ```
 
 All tables are server-only (`client: none`). Clients can only reach their own rows through `client_api.py`, and every function in `admin_api.py` checks the admin role first.

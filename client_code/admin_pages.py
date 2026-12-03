@@ -277,7 +277,9 @@ def _consult_row(c, back):
     ui.row(ui.text(c["topic"], bold=True), ui.status_pill(c["status"]), ui.muted(c["meeting_type"]),
            ui.link(who, lambda: _open_client(c["user_id"])) if who else None),
     ui.row(ui.text("Booked:"), ui.time_label(ui.fmt_dt(c["scheduled_at"]))) if c["scheduled_at"]
+    else ui.muted("Booked on Calendly (sync to see the time)") if c.get("calendly")
     else ui.muted("Suggested: " + ("; ".join(c["preferred_times"]) or "—")),
+    ui.text("Where: " + c["location"]) if c["location"] else None,
     ui.text(c["notes"]) if c["notes"] else None,
     ui.link("Schedule / update", edit))
 
@@ -286,7 +288,17 @@ def consultations_tab(status=None, **kw):
   page = ColumnPanel()
   page.add_component(ui.chips([(None, "All")] + [(s, s) for s in CONSULT_STATUSES], status,
                               lambda k: state.go("admin", tab="consultations", status=k)))
-  page.add_component(ui.muted("Online booking will plug in here once your calendar is ready. For now, confirm one of the client's suggested times."))
+  def sync():
+    with Notification("Checking Calendly…"):
+      ok, r = ui.call("admin_sync_calendly")
+    if ok:
+      ui.notify("Calendly: {} updated, {} new booking(s) imported.".format(r["updated"], r["imported"]))
+      state.go("admin", tab="consultations", status=status)
+
+  page.add_component(ui.row(
+    ui.muted("Calendly bookings appear here automatically. Sync to pick up new times, meeting links, cancellations "
+             "and bookings made straight from your Calendly link."),
+    ui.button("Sync with Calendly", sync, role="raised")))
   ok, items = ui.call("admin_list_consultations", status)
   if ok and not items:
     page.add_component(ui.muted("No consultations here."))
@@ -661,6 +673,7 @@ def settings_tab(**kw):
     "payment_instructions": ui.textarea(s["payment_instructions"], "", 100),
     "consultation_note": ui.textarea(s["consultation_note"], "", 80),
     "footer_text": ui.textbox(s["footer_text"]),
+    "calendly_url": ui.textbox(s.get("calendly_url"), "https://calendly.com/your-name/consultation"),
   }
 
   def save():
@@ -674,4 +687,9 @@ def settings_tab(**kw):
     ui.field("Payment instructions (shown on the client's Billing page)", f["payment_instructions"]),
     ui.field("Note above the consultation request form", f["consultation_note"]),
     ui.field("Website footer", f["footer_text"]),
+    ui.field("Calendly booking link", f["calendly_url"],
+             "Clients book from this calendar in their console. Leave blank to use the 'suggest times' form only. "
+             "For meeting times, links and cancellations in this portal, add your Calendly personal access token "
+             "in the Anvil editor under App Secrets, named calendly_token, then use Sync with Calendly on the "
+             "Consultations tab."),
     ui.button("Save settings", save))

@@ -92,6 +92,7 @@ def home_page(**kw):
   hero.add_component(ui.row(
     ui.button("Explore services", lambda: state.go("services")),
     ui.button("Find your package", lambda: state.go("finder"), role="secondary-color"),
+    ui.button("Book a consultation", lambda: state.go("console", tab="consultations"), role="raised"),
     None if state.user else ui.button("Create an account", lambda: state.sign_in(signup=True), role="raised"),
     spacing="medium"))
   page.add_component(hero)

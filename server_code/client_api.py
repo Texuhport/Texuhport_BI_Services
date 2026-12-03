@@ -166,8 +166,10 @@ def _fmt_time(t):
 
 
 def _consult_dict(c):
+  p = c["preferred_times"]
   return {"id": c.get_id(), "topic": c["topic"], "meeting_type": c["meeting_type"],
-          "preferred_times": list(c["preferred_times"] or []), "notes": c["notes"] or "",
+          "preferred_times": [str(t) for t in p] if isinstance(p, list) else [],
+          "calendly": isinstance(p, dict) and bool(p.get("calendly_event")), "notes": c["notes"] or "",
           "status": c["status"], "scheduled_at": c["scheduled_at"], "location": c["location"] or "",
           "admin_note": c["admin_note"] or "", "created": c["created"]}
 
@@ -349,4 +351,4 @@ def download_invoice(invoice_id):
 @anvil.server.callable(require_user=True)
 def get_contact_settings():
   access.current_user()
-  return {"consultation_note": access.setting("consultation_note")}
+  return {"consultation_note": access.setting("consultation_note"), "calendly_url": access.setting("calendly_url")}
