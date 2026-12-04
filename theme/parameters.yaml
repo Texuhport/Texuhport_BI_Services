@@ -153,10 +153,6 @@ roles:
   name: tabs
 - components: [ColumnPanel]
   name: side-menu
-- components: [Label]
-  name: side-caption
-- components: [Label]
-  name: side-name
 - components: [Link]
   name: side-link
 - components: [Link]

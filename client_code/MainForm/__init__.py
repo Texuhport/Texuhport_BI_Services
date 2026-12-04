@@ -56,12 +56,8 @@ class MainForm(MainFormTemplate):
     if not state.user:
       return
     menu = ColumnPanel(role="side-menu")
-    who = state.user.get("business_name") or state.user.get("name") or state.user.get("email") or ""
-    menu.add_component(Label(text="Signed in", role="side-caption"))
-    if who:
-      menu.add_component(Label(text=who, role="side-name"))
     items = []
-    if state.is_admin():
+    if state.is_admin():  # only accounts with the admin role (checked on the server) get this link
       items.append(("admin", "Admin", "fa:sliders"))
     items.append(("console", "My console", "fa:th-large"))
     for page, label, icon in items:
