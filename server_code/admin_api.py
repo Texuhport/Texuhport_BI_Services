@@ -61,12 +61,16 @@ def admin_get_client(user_id):
   access.require_admin()
   u = _user(user_id)
   p = access.get_profile(u)
-  profile = {k: p[k] for k in client_api.PROFILE_FIELDS} if p else {}
+  profile = client_api.profile_dict(p) if p else {}
   if p:
-    profile["intake"] = dict(p["intake"] or {})
     profile["admin_notes"] = p["admin_notes"] or ""
-    profile["status"] = p["status"]
     profile["created"] = p["created"]
+    profile["approved_at"] = p["approved_at"]
+    ref = p["referred_by"]
+    profile["referred_by_id"] = ref.get_id() if ref else None
+    profile["referred_by_label"] = access.client_label(ref) if ref else ""
+  referrals = [{"user_id": x["user"].get_id(), "label": access.client_label(x["user"])}
+               for x in app_tables.profiles.search(referred_by=u) if x["user"]]
   acceptances = [{"title": a["agreement"]["title"] if a["agreement"] else "(deleted)", "version": a["version"],
                   "signed_name": a["signed_name"], "accepted_at": a["accepted_at"]}
                  for a in app_tables.acceptances.search(tables.order_by("accepted_at", ascending=False), user=u)]
@@ -80,7 +84,17 @@ def admin_get_client(user_id):
     "subscriptions": [client_api._sub_dict(s) for s in app_tables.subscriptions.search(tables.order_by("started", ascending=False), user=u)],
     "invoices": [client_api._invoice_dict(i) for i in app_tables.invoices.search(tables.order_by("issued", ascending=False), user=u)],
     "activity": [_activity_dict(a) for a in app_tables.activity.search(tables.order_by("created", ascending=False), user=u)[:30]],
+    "referrals": referrals,
+    "testimonials": [catalog.testimonial_dict(t) for t in app_tables.testimonials.search(user=u)],
   }
+
+
+@anvil.server.callable
+def admin_client_choices():
+  """Every client as (label, user_id), for pickers such as 'referred by' or a testimonial's client."""
+  access.require_admin()
+  return sorted([(access.client_label(p["user"]), p["user"].get_id())
+                 for p in app_tables.profiles.search() if p["user"] is not None])
 
 
 @anvil.server.callable
@@ -92,6 +106,9 @@ def admin_set_status(user_id, status, note=""):
     p = app_tables.profiles.add_row(user=u, created=access.now(), intake={})
   p["status"] = status
   p["reviewed_at"] = access.now()
+  if status == access.APPROVED and p["approved_at"] is None:
+    p["approved_at"] = access.now()  # the first approval only; used for 'days since approved'
+
   access.log(u, "Profile " + status, note, by_admin=True)
   if status == access.APPROVED:
     access.notify_client(u, "Your Texuhport BI account is approved",
@@ -109,8 +126,20 @@ def admin_save_profile(user_id, data):
   p = access.get_profile(u)
   if p is None:
     p = app_tables.profiles.add_row(user=u, status=access.PENDING, created=access.now(), intake={})
-  clean = {k: data[k] for k in client_api.PROFILE_FIELDS + ["admin_notes"] if k in data}
-  p.update(**clean)
+  data = dict(data or {})
+  client_api.apply_profile(p, {k: v for k, v in data.items()
+                               if k in client_api.PROFILE_FIELDS + client_api.DATA_FIELDS + ["goals"]})
+  if "admin_notes" in data:
+    p["admin_notes"] = data["admin_notes"] or ""
+  if "heard_about" in data:
+    p["heard_about"] = data["heard_about"] or ""
+  if "referred_by_name" in data:
+    p["referred_by_name"] = str(data["referred_by_name"] or "").strip()
+  if "referred_by_id" in data:
+    ref = app_tables.users.get_by_id(data["referred_by_id"]) if data["referred_by_id"] else None
+    if ref == u:
+      raise Exception("A client can't refer themselves.")
+    p["referred_by"] = ref
   access.log(u, "Profile edited by admin", "", by_admin=True)
 
 
@@ -137,6 +166,10 @@ def admin_update_request(request_id, status, response):
   access.require_admin()
   r = access.must(app_tables.requests.get_by_id(request_id))
   changed = (response or "") != (r["response"] or "")
+  if status == "Done" and r["status"] != "Done":
+    r["closed_at"] = access.now()
+  elif status != "Done":
+    r["closed_at"] = None
   r.update(status=status, response=response or "", updated=access.now())
   access.log(r["user"], "Request updated", "{} → {}".format(r["subject"], status), by_admin=True)
   if changed and response:
@@ -160,12 +193,17 @@ def admin_list_consultations(status=None):
 
 
 @anvil.server.callable
-def admin_update_consultation(consult_id, status, scheduled_at, location, admin_note):
+def admin_update_consultation(consult_id, status, scheduled_at, location, admin_note, meeting_type=None,
+                              duration_min=None):
   access.require_admin()
   c = access.must(app_tables.consultations.get_by_id(consult_id))
   was = c["status"]
   was_time = c["scheduled_at"]
   c.update(status=status, scheduled_at=scheduled_at, location=location or "", admin_note=admin_note or "")
+  if meeting_type:
+    c["meeting_type"] = meeting_type
+  if duration_min not in (None, ""):
+    c["duration_min"] = client_api._int_or_none(duration_min)
   access.log(c["user"], "Consultation " + status.lower(), c["topic"], by_admin=True)
   if status == "Confirmed" and scheduled_at and (was != "Confirmed" or was_time != scheduled_at):
     access.notify_client(c["user"], "Consultation confirmed: " + c["topic"],
@@ -208,7 +246,29 @@ def admin_delete_upload(upload_id):
 # ---------- subscriptions & invoices ----------
 
 SUB_FIELDS = ["name", "amount", "frequency", "status", "started", "ends", "notes"]
-INV_FIELDS = ["number", "description", "amount", "tax", "issued", "due", "status", "paid_on", "payment_method"]
+INV_FIELDS = ["number", "description", "amount", "tax", "issued", "due", "status", "paid_on", "payment_method",
+              "item_type", "item_key", "item_name", "discount", "discount_reason"]
+ITEM_TYPES = ["Package", "Service", "Subscription", "Other"]
+
+
+@anvil.server.callable
+def admin_invoice_items(user_id=None):
+  """What an invoice can be for: the catalogue's packages and services, plus the client's subscriptions.
+  Each option's value is 'Type|key|name'."""
+  access.require_admin()
+  catalog.ensure_seeded()
+  out = []
+  for r in app_tables.packages.search(tables.order_by("sort")):
+    out.append(("Package: " + (r["name"] or ""), "Package|{}|{}".format(r["key"] or "", r["name"] or "")))
+  for r in app_tables.services.search(tables.order_by("sort")):
+    out.append(("Service: " + (r["name"] or ""), "Service|{}|{}".format(r["key"] or "", r["name"] or "")))
+  if user_id:
+    u = app_tables.users.get_by_id(user_id)
+    if u is not None:
+      for r in app_tables.subscriptions.search(user=u):
+        out.append(("Subscription: " + (r["name"] or ""), "Subscription|{}|{}".format(r.get_id(), r["name"] or "")))
+  out.append(("Something else", "Other||"))
+  return out
 
 
 @anvil.server.callable
@@ -247,6 +307,14 @@ def admin_save_invoice(user_id, invoice_id, data, file=None, remove_file=False):
   access.require_admin()
   u = _user(user_id)
   clean = {k: data.get(k) for k in INV_FIELDS if k in data}
+  if "item" in data:
+    parts = (str(data.get("item") or "") + "||").split("|")
+    clean.update(item_type=parts[0] if parts[0] in ITEM_TYPES else "", item_key=parts[1], item_name=parts[2])
+  if "discount" in clean:
+    try:
+      clean["discount"] = float(clean["discount"] or 0)
+    except (TypeError, ValueError):
+      clean["discount"] = 0.0
   if not clean.get("number"):
     clean["number"] = _next_invoice_number()
   if invoice_id:

@@ -74,7 +74,7 @@ class MainForm(MainFormTemplate):
         content = PUBLIC.get(page, public_pages.home_page)(**kwargs)
     except Exception as e:
       msg = str(e)
-      if "AppTables" in msg or "app_tables" in msg:
+      if "AppTables" in msg or "app_tables" in msg or "No such column" in msg:
         # The database tables in anvil.yaml haven't been created in Anvil yet.
         content = ui.card(
           ui.h2("This site is still being set up"),

@@ -44,6 +44,23 @@ Website, client console and admin portal for Texuhport Business Intelligence Ser
 1. **Admin → Settings → Calendly booking link**: paste your event link (e.g. `https://calendly.com/your-name/consultation`). Clients then book from the calendar in **Console → Consultations**, with their name and email filled in, and each booking is recorded against their account.
 2. **Optional, for times, meeting links and cancellations in the admin portal**: in Calendly go to *Integrations & apps → API & Webhooks* and create a personal access token. In the Anvil editor open **App Secrets**, add a secret named `calendly_token` and paste the token there (never into the code). Then use **Sync with Calendly** on Admin → Consultations. Sync also imports bookings clients made straight from your Calendly link, matched to their account by email.
 
+## Data pipeline (December 2026)
+The plan is in the "Texuhport BI Data Pipeline Plan" doc. What's built so far:
+
+**Phase 1: capture.** New fields are recorded as you work:
+- Sign-up asks how the client heard about you, who referred them, and whether they have a Google Business Profile. Website is optional.
+- Employees, locations and systems are stored in their own columns (older answers are moved over automatically).
+- A profile's first approval date is kept. Requests get a closed date when marked Done.
+- Consultations record the method and length (from Calendly when the token is set, or entered on Admin → Consultations).
+- Invoices record what they're for (package, service or subscription) and any discount.
+- Testimonials have their own table, linked to the client, with a date and a sentiment score from -1 to 1.
+
+**Phase 3 (Anvil side): outside data.** Admin → Outside data collects one row per day into `daily_context`: holidays, cultural days, Toronto sports, tax season, weather, industry and commodity prices, USD/CAD, Bank of Canada rates, unemployment and your own totals. Google Trends CSV exports are imported there too.
+1. In the Anvil editor open **App Secrets** and add `alphavantage_key` (free from alphavantage.co) and `fred_key` (free from fred.stlouisfed.org). Never put keys in the code.
+2. Admin → Outside data → **Collect now** runs every step from the browser (about 3 minutes, because Alpha Vantage's free key allows 5 requests a minute).
+3. Add each year's religious and cultural days and each team's schedule under **Culture & sport dates**.
+4. Later: an Uplink script on your computer calls `context_plan()` and then `context_run_step(day, step_id)` for each step, waiting `wait` seconds where a step says to. It must connect with the app's **server** Uplink key; client Uplink keys are refused.
+
 ## Free plan notes
 - Anvil shows its banner on the site and doesn't allow a custom domain until you upgrade.
 - Outgoing email has a small monthly quota. If it runs out, actions still work and only the notification emails are skipped.
@@ -63,6 +80,7 @@ client_code/
   admin_pages.py           admin portal
   calendly_embed.py        embedded Calendly calendar
   signup.py                the Create account form
+  context_pages.py         Admin → Outside data (daily collection, dates, Google Trends, sources)
 server_code/
   access.py                sign-in and permission checks, activity log, email
   catalog.py               catalogue (public + admin editing)
@@ -70,6 +88,8 @@ server_code/
   client_api.py            client console functions (own data only)
   admin_api.py             admin functions (admin only)
   calendly.py              Calendly bookings and sync
+  context.py               daily outside data collector (callable from the admin portal or a server Uplink)
+  migrate.py               one-time data upgrades (runs automatically)
 ```
 
 All tables are server-only (`client: none`). Clients can only reach their own rows through `client_api.py`, and every function in `admin_api.py` checks the admin role first.

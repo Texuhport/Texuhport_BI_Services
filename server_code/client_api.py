@@ -10,6 +10,83 @@ from . import catalog
 MAX_FILE_MB = 20
 
 PROFILE_FIELDS = ["business_name", "business_type", "contact_name", "phone", "address", "city", "website", "intake"]
+# Stored in their own columns so they export cleanly. Older profiles kept them inside "intake".
+DATA_FIELDS = ["employees", "locations", "systems", "other_systems", "has_google_profile"]
+HEARD_ABOUT = ["Instagram", "Facebook", "LinkedIn", "TikTok", "Google search", "Google Maps", "Poster or flyer",
+               "Referral from a client or friend", "Event or networking", "Walked by", "Other"]
+
+
+def _int_or_none(v):
+  try:
+    if v in (None, ""):
+      return None
+    return int(float(v))
+  except (TypeError, ValueError):
+    return None
+
+
+def _bool_or_none(v):
+  if v in (True, False):
+    return v
+  if v in ("Yes", "yes"):
+    return True
+  if v in ("No", "no"):
+    return False
+  return None
+
+
+def profile_dict(p):
+  """A profile as plain values, reading the newer columns first and older intake answers second."""
+  intake = dict(p["intake"] or {})
+  d = {k: p[k] for k in PROFILE_FIELDS}
+  d["intake"] = intake
+  d["employees"] = p["employees"] if p["employees"] is not None else _int_or_none(intake.get("employees"))
+  d["locations"] = p["locations"] if p["locations"] is not None else _int_or_none(intake.get("locations"))
+  systems = p["systems"] if p["systems"] is not None else intake.get("systems")
+  d["systems"] = [str(x) for x in systems] if isinstance(systems, list) else []
+  d["other_systems"] = p["other_systems"] if p["other_systems"] is not None else str(intake.get("other_systems") or "")
+  d["goals"] = str(intake.get("goals") or "")
+  d["has_google_profile"] = p["has_google_profile"]
+  d["heard_about"] = p["heard_about"] or ""
+  d["referred_by_name"] = p["referred_by_name"] or ""
+  d["status"] = p["status"]
+  return d
+
+
+def apply_profile(p, data):
+  """Saves the editable profile fields from a form (client or admin)."""
+  clean = {k: data.get(k) for k in PROFILE_FIELDS if k in data and k != "intake"}
+  for k in ("business_name", "business_type", "contact_name", "phone", "address", "city", "website"):
+    if k in clean:
+      clean[k] = str(clean[k] or "").strip()
+  if "employees" in data:
+    clean["employees"] = _int_or_none(data["employees"])
+  if "locations" in data:
+    clean["locations"] = _int_or_none(data["locations"])
+  if "systems" in data:
+    clean["systems"] = [str(x) for x in (data["systems"] or [])]
+  if "other_systems" in data:
+    clean["other_systems"] = str(data["other_systems"] or "").strip()
+  if "has_google_profile" in data:
+    clean["has_google_profile"] = _bool_or_none(data["has_google_profile"])
+  intake = dict(p["intake"] or {})
+  for k in ("employees", "locations", "systems", "other_systems"):
+    intake.pop(k, None)  # now kept in their own columns
+  if "goals" in data:
+    intake["goals"] = str(data["goals"] or "")
+  clean["intake"] = intake
+  p.update(**clean)
+
+
+def match_referrer(name, exclude_user=None):
+  """Finds the client whose business or contact name matches what a new client typed, if exactly one does."""
+  key = str(name or "").strip().lower()
+  if len(key) < 3:
+    return None
+  hits = [x["user"] for x in app_tables.profiles.search()
+          if x["user"] is not None and x["user"] != exclude_user
+          and key in ((x["business_name"] or "").strip().lower(), (x["contact_name"] or "").strip().lower())]
+  return hits[0] if len(hits) == 1 else None
 
 
 # ---------- account ----------
@@ -42,7 +119,7 @@ def get_signup_agreements():
 
 
 SIGNUP_REQUIRED = [("business_name", "business name"), ("business_type", "type of business"),
-                   ("contact_name", "name"), ("city", "city"), ("website", "website")]
+                   ("contact_name", "name"), ("city", "city")]
 
 
 @anvil.server.callable
@@ -75,13 +152,13 @@ def sign_up(email, password, details, agreed):
   profile = access.get_profile(user)
   if profile is None:
     profile = app_tables.profiles.add_row(user=user, status=access.PENDING, created=access.now(), intake={})
-  profile.update(business_name=str(details.get("business_name") or "").strip(),
-                 business_type=str(details.get("business_type") or ""),
-                 contact_name=str(details.get("contact_name") or "").strip(),
-                 city=str(details.get("city") or "").strip(),
-                 phone=str(details.get("phone") or "").strip(),
-                 address=str(details.get("address") or "").strip(),
-                 website=str(details.get("website") or "").strip())
+  apply_profile(profile, {k: details.get(k) for k in ("business_name", "business_type", "contact_name", "city",
+                                                       "phone", "address", "website", "has_google_profile")
+                           if k in details})
+  heard = str(details.get("heard_about") or "")
+  referred = str(details.get("referred_by_name") or "").strip()
+  profile.update(heard_about=heard if heard in HEARD_ABOUT else ("Other" if heard else ""),
+                 referred_by_name=referred, referred_by=match_referrer(referred, user) if referred else None)
 
   signed_name = profile["contact_name"]
   titles = []
@@ -118,10 +195,7 @@ def get_profile():
   p = access.get_profile(user)
   if p is None:
     return {}
-  d = {k: p[k] for k in PROFILE_FIELDS}
-  d["intake"] = dict(p["intake"] or {})
-  d["status"] = p["status"]
-  return d
+  return profile_dict(p)
 
 
 @anvil.server.callable(require_user=True)
@@ -130,13 +204,13 @@ def save_profile(data):
   p = access.get_profile(user)
   if p is None:
     p = app_tables.profiles.add_row(user=user, status=access.PENDING, created=access.now(), intake={})
-  clean = {k: data.get(k) for k in PROFILE_FIELDS if k in data}
-  if not (clean.get("business_name") or "").strip():
+  data = dict(data or {})
+  if not str(data.get("business_name") or "").strip():
     raise Exception("Please enter your business name.")
-  p.update(**clean)
+  apply_profile(p, {k: v for k, v in data.items() if k in PROFILE_FIELDS + DATA_FIELDS + ["goals"]})
   if p["status"] == access.REJECTED:
     p["status"] = access.PENDING
-  access.log(user, "Updated business profile", clean.get("business_name", ""))
+  access.log(user, "Updated business profile", p["business_name"] or "")
   return get_profile()
 
 
@@ -171,7 +245,7 @@ def _consult_dict(c):
           "preferred_times": [str(t) for t in p] if isinstance(p, list) else [],
           "calendly": isinstance(p, dict) and bool(p.get("calendly_event")), "notes": c["notes"] or "",
           "status": c["status"], "scheduled_at": c["scheduled_at"], "location": c["location"] or "",
-          "admin_note": c["admin_note"] or "", "created": c["created"]}
+          "duration_min": c["duration_min"], "admin_note": c["admin_note"] or "", "created": c["created"]}
 
 
 @anvil.server.callable(require_user=True)
@@ -209,7 +283,8 @@ def cancel_consultation(consult_id):
 
 def _request_dict(r):
   return {"id": r.get_id(), "kind": r["kind"], "subject": r["subject"], "message": r["message"] or "",
-          "status": r["status"], "response": r["response"] or "", "created": r["created"], "updated": r["updated"]}
+          "status": r["status"], "response": r["response"] or "", "created": r["created"], "updated": r["updated"],
+          "closed_at": r["closed_at"]}
 
 
 @anvil.server.callable(require_user=True)
@@ -320,6 +395,8 @@ def _invoice_dict(i):
   return {"id": i.get_id(), "number": i["number"] or "", "description": i["description"] or "",
           "amount": i["amount"] or 0, "tax": i["tax"] or 0, "issued": i["issued"], "due": i["due"],
           "status": i["status"] or "", "paid_on": i["paid_on"], "payment_method": i["payment_method"] or "",
+          "item_type": i["item_type"] or "", "item_key": i["item_key"] or "", "item_name": i["item_name"] or "",
+          "discount": i["discount"] or 0, "discount_reason": i["discount_reason"] or "",
           "has_file": i["file"] is not None}
 
 

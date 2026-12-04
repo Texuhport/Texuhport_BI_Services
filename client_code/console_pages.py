@@ -27,6 +27,17 @@ BUSINESS_TYPES = [
 SYSTEMS = ["Point of sale (POS)", "Booking or scheduling", "E-commerce / online store", "Accounting",
            "CRM / customer list", "HR or payroll", "Inventory", "Spreadsheets", "Social media", "Website analytics"]
 
+# Must match client_api.HEARD_ABOUT on the server.
+HEARD_ABOUT = ["Instagram", "Facebook", "LinkedIn", "TikTok", "Google search", "Google Maps", "Poster or flyer",
+               "Referral from a client or friend", "Event or networking", "Walked by", "Other"]
+GOOGLE_PROFILE = ["Yes", "No", "Not sure"]
+
+
+def google_value(v):
+  """True/False/None as the Yes/No/Not sure choice."""
+  return "Yes" if v is True else "No" if v is False else None
+
+
 REQUEST_KINDS = ["Question", "Service enquiry", "Change to my service", "Update my store information", "Billing", "Other"]
 UPLOAD_KINDS = ["Data export / CSV", "Report or document", "Contract or form", "Other"]
 MEETING_TYPES = ["Video call", "Phone call", "In person"]
@@ -112,7 +123,6 @@ def business_tab():
   ok, p = ui.call("get_profile")
   if not ok:
     return ColumnPanel()
-  intake = p.get("intake") or {}
   f = {
     "business_name": ui.textbox(p.get("business_name"), "Your business name"),
     "business_type": ui.dropdown(BUSINESS_TYPES, p.get("business_type")),
@@ -120,13 +130,14 @@ def business_tab():
     "phone": ui.textbox(p.get("phone"), "Phone number", "tel"),
     "address": ui.textbox(p.get("address"), "Street address"),
     "city": ui.textbox(p.get("city"), "e.g. Etobicoke"),
-    "website": ui.textbox(p.get("website"), "https://"),
+    "website": ui.textbox(p.get("website"), "Optional"),
+    "has_google_profile": ui.dropdown(GOOGLE_PROFILE, google_value(p.get("has_google_profile")), "Choose…"),
   }
-  employees = ui.numberbox(intake.get("employees"), "Number of employees")
-  locations = ui.numberbox(intake.get("locations"), "Number of locations")
-  boxes = [CheckBox(text=s, checked=s in (intake.get("systems") or [])) for s in SYSTEMS]
-  other_systems = ui.textbox(intake.get("other_systems"), "Anything else, e.g. the names of your POS or booking software")
-  goals = ui.textarea(intake.get("goals"), "What would you most like to learn from your data?")
+  employees = ui.numberbox(p.get("employees"), "Number of employees")
+  locations = ui.numberbox(p.get("locations"), "Number of locations")
+  boxes = [CheckBox(text=s, checked=s in (p.get("systems") or [])) for s in SYSTEMS]
+  other_systems = ui.textbox(p.get("other_systems"), "Anything else, e.g. the names of your POS or booking software")
+  goals = ui.textarea(p.get("goals"), "What would you most like to learn from your data?")
 
   page = ColumnPanel()
   page.add_component(ui.card(
@@ -137,7 +148,9 @@ def business_tab():
     ui.field("Phone", f["phone"]),
     ui.field("Address", f["address"]),
     ui.field("City", f["city"]),
-    ui.field("Website", f["website"])))
+    ui.field("Website (optional)", f["website"]),
+    ui.field("Google Business Profile", f["has_google_profile"],
+             "The listing that shows your business on Google Maps and in search.")))
   sys_panel = ColumnPanel()
   for b in boxes:
     sys_panel.add_component(b)
@@ -149,9 +162,8 @@ def business_tab():
 
   def save():
     data = {k: ui.value_of(c) for k, c in f.items()}
-    data["intake"] = {"employees": employees.text, "locations": locations.text,
-                      "systems": [b.text for b in boxes if b.checked],
-                      "other_systems": other_systems.text, "goals": goals.text}
+    data.update(employees=employees.text, locations=locations.text, systems=[b.text for b in boxes if b.checked],
+                other_systems=other_systems.text, goals=goals.text)
     ok, _ = ui.call("save_profile", data)
     if ok:
       state.refresh_user()

@@ -50,6 +50,34 @@ def _location(loc):
   return str(loc.get("type") or "")
 
 
+VIDEO = ("zoom", "google_conference", "microsoft_teams_conference", "webex_conference", "gotomeeting")
+PHONE = ("outbound_call", "inbound_call")
+
+
+def _method(loc):
+  """Calendly's location type as one of the console's meeting types."""
+  kind = str(loc.get("type") or "") if isinstance(loc, dict) else ""
+  if kind in VIDEO:
+    return "Video call"
+  if kind in PHONE:
+    return "Phone call"
+  if kind == "physical":
+    return "In person"
+  return "Other" if kind else ""
+
+
+def _minutes(event):
+  start, end = _parse_time(event.get("start_time")), _parse_time(event.get("end_time"))
+  if start and end and end > start:
+    return int((end - start).total_seconds() // 60)
+  return None
+
+
+def _is_calendly(c):
+  p = c["preferred_times"]
+  return isinstance(p, dict) and bool(p.get("calendly_event"))
+
+
 def _find_existing(event_uri):
   for c in app_tables.consultations.search():
     p = c["preferred_times"]
@@ -64,6 +92,12 @@ def _apply_event(row, event):
              scheduled_at=_parse_time(event.get("start_time")),
              location=_location(event.get("location")),
              status="Cancelled" if event.get("status") == "canceled" else "Confirmed")
+  method = _method(event.get("location"))
+  if method:
+    row["meeting_type"] = method
+  minutes = _minutes(event)
+  if minutes:
+    row["duration_min"] = minutes
 
 
 def _record(user, event_uri, invitee_uri, source):
@@ -113,10 +147,10 @@ def admin_sync_calendly():
                     "(Anvil editor > App Secrets).")
   updated = 0
   # 1) refresh bookings we already know about
-  for c in app_tables.consultations.search(meeting_type="Calendly"):
-    p = c["preferred_times"]
-    if not isinstance(p, dict) or not p.get("calendly_event"):
+  for c in app_tables.consultations.search():
+    if not _is_calendly(c):
       continue
+    p = c["preferred_times"]
     if c["status"] in ("Completed",):
       continue
     try:

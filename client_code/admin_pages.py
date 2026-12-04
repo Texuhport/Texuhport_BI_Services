@@ -6,7 +6,8 @@ from datetime import date
 
 from . import state
 from . import ui
-from .console_pages import BUSINESS_TYPES, SYSTEMS
+from . import context_pages
+from .console_pages import BUSINESS_TYPES, SYSTEMS, HEARD_ABOUT, GOOGLE_PROFILE, MEETING_TYPES, google_value
 
 TABS = [
   ("dashboard", "Dashboard"),
@@ -16,6 +17,7 @@ TABS = [
   ("invoices", "Invoices"),
   ("activity", "Activity"),
   ("catalogue", "Catalogue"),
+  ("context", "Outside data"),
   ("agreements", "Agreements"),
   ("settings", "Settings"),
 ]
@@ -26,6 +28,12 @@ INVOICE_STATUSES = ["Draft", "Sent", "Paid", "Overdue", "Void"]
 SUB_STATUSES = ["Active", "Paused", "Cancelled"]
 FREQUENCIES = ["Monthly", "Quarterly", "Yearly", "One-time"]
 PAY_METHODS = ["Interac e-Transfer", "Credit card", "Cheque", "Cash", "Other"]
+SENTIMENTS = [("Very positive (1)", 1.0), ("Positive (0.5)", 0.5), ("Neutral (0)", 0.0), ("Negative (-0.5)", -0.5),
+              ("Very negative (-1)", -1.0)]
+
+
+def _yes_no(v):
+  return "Yes" if v is True else "No" if v is False else "Not known"
 
 
 def admin_page(tab="dashboard", **kw):
@@ -37,6 +45,7 @@ def admin_page(tab="dashboard", **kw):
     "dashboard": dashboard_tab, "clients": clients_tab, "client": client_detail, "requests": requests_tab,
     "consultations": consultations_tab, "invoices": invoices_tab, "activity": activity_tab,
     "catalogue": catalogue_tab, "agreements": agreements_tab, "settings": settings_tab,
+    "context": context_pages.context_tab,
   }
   page.add_component(builders.get(tab, dashboard_tab)(**kw))
   return page
@@ -128,17 +137,21 @@ def client_detail(user_id=None, **kw):
                                     ui.button("Back to pending", lambda: set_status("pending"), role="raised"))))
 
   # profile
-  intake = p.get("intake") or {}
+  referred = p.get("referred_by_label") or p.get("referred_by_name") or "—"
   page.add_component(ui.card(
     ui.text("Business profile", role="section-title"),
     ui.text("{} · {}".format(p.get("business_type") or "Type not set", p.get("city") or "City not set")),
     ui.text("Contact: {} · {}".format(p.get("contact_name") or "—", p.get("phone") or "—")),
     ui.text("Address: {}".format(p.get("address") or "—")),
-    ui.text("Website: {}".format(p.get("website") or "—")),
-    ui.text("Employees: {} · Locations: {}".format(intake.get("employees") or "—", intake.get("locations") or "—")),
-    ui.text("Systems: {}".format(", ".join(intake.get("systems") or []) or "—")),
-    ui.text("Other systems: {}".format(intake.get("other_systems") or "—")),
-    ui.text("Goals: {}".format(intake.get("goals") or "—")),
+    ui.text("Website: {} · Google Business Profile: {}".format(p.get("website") or "—",
+                                                               _yes_no(p.get("has_google_profile")))),
+    ui.text("Employees: {} · Locations: {}".format(p.get("employees") or "—", p.get("locations") or "—")),
+    ui.text("Systems: {}".format(", ".join(p.get("systems") or []) or "—")),
+    ui.text("Other systems: {}".format(p.get("other_systems") or "—")),
+    ui.text("Goals: {}".format(p.get("goals") or "—")),
+    ui.text("Heard about us: {} · Referred by: {}".format(p.get("heard_about") or "—", referred)),
+    ui.text("Approved on: {}".format(ui.fmt_date(p.get("approved_at")) if p.get("approved_at") else "not yet")),
+    ui.text("Clients they referred: {}".format(", ".join(r["label"] for r in d.get("referrals") or []) or "none")),
     ui.text("Private notes: {}".format(p.get("admin_notes") or "—"), role="muted"),
     ui.row(ui.button("Edit profile, systems & goals", lambda: _edit_profile(user_id, p), role="raised"),
            ui.button("Edit private notes", lambda: _edit_notes(user_id, p), role="raised"))))
@@ -177,6 +190,16 @@ def client_detail(user_id=None, **kw):
     sec.add_component(ui.muted("Nothing signed yet."))
   page.add_component(sec)
 
+  # testimonials
+  if d.get("testimonials"):
+    sec = ui.card(ui.text("Testimonials", role="section-title"))
+    for q in d["testimonials"]:
+      sec.add_component(ui.row(ui.text("\u201c{}\u201d".format(q["quote"])),
+                               ui.muted("{} · sentiment {}".format(
+                                 ui.fmt_date(q["given_on"]) if q.get("given_on") else "no date",
+                                 "{:g}".format(q["sentiment"]) if q.get("sentiment") is not None else "not scored"))))
+    page.add_component(sec)
+
   # subscriptions
   sec = ui.card(ui.text("Subscriptions", role="section-title"))
   for s in d["subscriptions"]:
@@ -202,11 +225,12 @@ def client_detail(user_id=None, **kw):
 
 
 def _edit_profile(user_id, p):
-  intake = p.get("intake") or {}
-  boxes = [CheckBox(text=x, checked=x in (intake.get("systems") or [])) for x in SYSTEMS]
+  boxes = [CheckBox(text=x, checked=x in (p.get("systems") or [])) for x in SYSTEMS]
   systems_panel = ColumnPanel()
   for b in boxes:
     systems_panel.add_component(b)
+  ok, choices = ui.call("admin_client_choices")
+  choices = [c for c in (choices or []) if c[1] != user_id]
   vals = ui.form_dialog("Edit profile", [
     ("business_name", "Business name", ui.textbox(p.get("business_name"))),
     ("business_type", "Type of business", ui.dropdown(BUSINESS_TYPES, p.get("business_type"))),
@@ -215,21 +239,22 @@ def _edit_profile(user_id, p):
     ("address", "Address", ui.textbox(p.get("address"))),
     ("city", "City", ui.textbox(p.get("city"))),
     ("website", "Website", ui.textbox(p.get("website"))),
-    ("employees", "Employees", ui.numberbox(intake.get("employees"))),
-    ("locations", "Locations", ui.numberbox(intake.get("locations"))),
+    ("has_google_profile", "Google Business Profile",
+     ui.dropdown(GOOGLE_PROFILE, google_value(p.get("has_google_profile")))),
+    ("employees", "Employees", ui.numberbox(p.get("employees"))),
+    ("locations", "Locations", ui.numberbox(p.get("locations"))),
     ("systems", "Systems they use", systems_panel),
-    ("other_systems", "Other systems", ui.textbox(intake.get("other_systems"))),
-    ("goals", "Their goals", ui.textarea(intake.get("goals"), "", 90)),
+    ("other_systems", "Other systems", ui.textbox(p.get("other_systems"))),
+    ("goals", "Their goals", ui.textarea(p.get("goals"), "", 90)),
+    ("heard_about", "How they heard about Texuhport BI", ui.dropdown(HEARD_ABOUT, p.get("heard_about"))),
+    ("referred_by_name", "Referred by (as they typed it)", ui.textbox(p.get("referred_by_name"))),
+    ("referred_by_id", "Referring client", ui.dropdown(choices, p.get("referred_by_id"), "Not a client referral"),
+     "Counts toward that client's referrals."),
     ("admin_notes", "Private notes (never shown to the client)", ui.textarea(p.get("admin_notes"), "", 120)),
   ])
   if vals is None:
     return
-  new_intake = dict(intake)
-  new_intake.update(employees=vals.pop("employees"), locations=vals.pop("locations"),
-                    systems=[b.text for b in boxes if b.checked],
-                    other_systems=vals.pop("other_systems"), goals=vals.pop("goals"))
-  vals.pop("systems", None)
-  vals["intake"] = new_intake
+  vals["systems"] = [b.text for b in boxes if b.checked]
   ok, _ = ui.call("admin_save_profile", user_id, vals)
   if ok:
     ui.notify("Profile saved.")
@@ -264,7 +289,8 @@ def _request_row(r, back):
   return ui.stack(
     ui.row(ui.text(r["subject"], bold=True), ui.status_pill(r["status"]), ui.muted(r["kind"]),
            ui.link(who, lambda: _open_client(r["user_id"])) if who else None),
-    ui.muted(ui.fmt_dt(r["created"])), ui.text(r["message"]),
+    ui.muted(ui.fmt_dt(r["created"]) + (" · closed " + ui.fmt_dt(r["closed_at"]) if r.get("closed_at") else "")),
+    ui.text(r["message"]),
     ui.text("Your reply: " + r["response"], role="muted") if r["response"] else None,
     ui.link("Reply / update", respond))
 
@@ -289,19 +315,22 @@ def _consult_row(c, back):
       ("status", "Status", ui.dropdown(CONSULT_STATUSES, c["status"])),
       ("scheduled_at", "Date and time", ui.datebox(c["scheduled_at"], with_time=True),
        "They suggested: " + ("; ".join(c["preferred_times"]) or "no times")),
+      ("meeting_type", "Method", ui.dropdown(MEETING_TYPES + ["Other"], c["meeting_type"])),
+      ("duration_min", "Length (minutes)", ui.numberbox(c.get("duration_min"))),
       ("location", "Where (video link, phone number or address)", ui.textbox(c["location"])),
       ("admin_note", "Note to the client", ui.textarea(c["admin_note"])),
     ], save_label="Save")
     if vals is None:
       return
     ok, _ = ui.call("admin_update_consultation", c["id"], vals["status"] or c["status"], vals["scheduled_at"],
-                    vals["location"], vals["admin_note"])
+                    vals["location"], vals["admin_note"], vals["meeting_type"], vals["duration_min"])
     if ok:
       ui.notify("Saved. The client is emailed when a consultation is confirmed.")
       back()
   who = c.get("who")
   return ui.stack(
-    ui.row(ui.text(c["topic"], bold=True), ui.status_pill(c["status"]), ui.muted(c["meeting_type"]),
+    ui.row(ui.text(c["topic"], bold=True), ui.status_pill(c["status"]),
+           ui.muted((c["meeting_type"] or "") + (" · {} min".format(c["duration_min"]) if c.get("duration_min") else "")),
            ui.link(who, lambda: _open_client(c["user_id"])) if who else None),
     ui.row(ui.text("Booked:"), ui.time_label(ui.fmt_dt(c["scheduled_at"]))) if c["scheduled_at"]
     else ui.muted("Booked on Calendly (sync to see the time)") if c.get("calendly")
@@ -434,10 +463,19 @@ def _back(user_id, show_client):
 def _edit_invoice(user_id, i, show_client=False):
   i = i or {}
   loader = FileLoader(text="Attach PDF", multiple=False, role="raised")
+  ok, items = ui.call("admin_invoice_items", user_id)
+  current = "{}|{}|{}".format(i.get("item_type"), i.get("item_key"), i.get("item_name")) if i.get("item_type") else None
+  items = list(items or [])
+  if current and current not in [x[1] for x in items]:
+    items.append(("{}: {}".format(i.get("item_type"), i.get("item_name")), current))
   vals = ui.form_dialog("Invoice " + (i.get("number") or "(new)"), [
     ("number", "Invoice number", ui.textbox(i.get("number"), "Leave blank to number it automatically")),
+    ("item", "What it's for", ui.dropdown(items, current, "Choose a package, service or subscription…"),
+     "Used for sales per package and service."),
     ("description", "Description", ui.textbox(i.get("description"), "e.g. Data Readiness Assessment")),
-    ("amount", "Amount before tax (CAD)", ui.numberbox(i.get("amount"))),
+    ("amount", "Amount before tax (CAD)", ui.numberbox(i.get("amount")), "After any discount."),
+    ("discount", "Discount given (CAD)", ui.numberbox(i.get("discount") or None), "Leave blank if none."),
+    ("discount_reason", "Discount reason", ui.textbox(i.get("discount_reason"), "e.g. Assessment credit, referral")),
     ("tax", "HST (CAD)", ui.numberbox(i.get("tax")), "Ontario HST is 13% if you're registered"),
     ("issued", "Issued", ui.datebox(i.get("issued") or date.today())),
     ("due", "Due", ui.datebox(i.get("due"))),
@@ -452,6 +490,7 @@ def _edit_invoice(user_id, i, show_client=False):
   f = vals.pop("file")
   vals["amount"] = _num(vals["amount"])
   vals["tax"] = _num(vals["tax"])
+  vals["discount"] = _num(vals["discount"])
   ok, _ = ui.call("admin_save_invoice", user_id, i.get("id"), vals, f[0] if f else None)
   if ok:
     _back(user_id, show_client)
@@ -523,6 +562,8 @@ def catalogue_tab(section="services", **kw):
       page.add_component(ui.card(ui.text("\u201c{}\u201d".format(q["quote"])),
                                  ui.row(ui.muted(", ".join(x for x in [q["name"], q["business"]] if x)),
                                         ui.status_pill("Shown" if q["visible"] else "Hidden"),
+                                        ui.muted("sentiment {:g}".format(q["sentiment"])
+                                                 if q.get("sentiment") is not None else "not scored"),
                                         ui.link("Edit", lambda q=q: _edit_testimonial(q, back)),
                                         ui.link("Delete", lambda q=q: _delete_testimonial(q, back)))))
   elif section == "sections":
@@ -605,17 +646,22 @@ def _edit_package(p, back):
 def _edit_testimonial(q, back):
   q = q or {"visible": True}
   vis = CheckBox(text="Show on the home page", checked=bool(q.get("visible", True)))
+  ok, choices = ui.call("admin_client_choices")
   vals = ui.form_dialog("Testimonial", [
     ("quote", "Quote (the client's own words)", ui.textarea(q.get("quote"), "", 120)),
-    ("name", "Name", ui.textbox(q.get("name"), "e.g. Maria S.")),
-    ("business", "Business", ui.textbox(q.get("business"), "e.g. Café on the Queensway")),
+    ("user_id", "Client", ui.dropdown(choices or [], q.get("user_id"), "Not linked to a client account"),
+     "Links the quote to the client for analysis. Only use quotes the client gave permission to share."),
+    ("given_on", "Date given", ui.datebox(q.get("given_on") or date.today())),
+    ("sentiment", "Sentiment", ui.dropdown(SENTIMENTS, q.get("sentiment"), "Not scored")),
+    ("name", "Name shown", ui.textbox(q.get("name"), "e.g. Maria S.")),
+    ("business", "Business shown", ui.textbox(q.get("business"), "e.g. Café on the Queensway")),
     ("sort", "Order", ui.numberbox(q.get("sort"))),
     ("visible", "", vis),
   ])
   if vals is None:
     return
   ok, _ = ui.call("admin_save_testimonial", q.get("id"), vals["quote"], vals["name"], vals["business"],
-                  vals["visible"], vals["sort"])
+                  vals["visible"], vals["sort"], vals["user_id"], vals["given_on"], vals["sentiment"])
   if ok:
     back()
 

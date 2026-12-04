@@ -6,6 +6,7 @@ from anvil.tables import app_tables
 
 from . import access
 from . import catalog_seed as seed
+from . import migrate
 
 
 # Plain converters for values read from catalog_seed.py
@@ -109,6 +110,7 @@ def ensure_seeded():
   _seed_services()
   _seed_agreements()
   _sync_seed_if_changed()
+  migrate.run_once()
 
 
 # ---------- serialisers ----------
@@ -145,23 +147,27 @@ def _special(key):
   return key.startswith("cat:") or key.startswith(TESTIMONIAL)
 
 
-# ---------- testimonials (stored in catalog_text so no new table is needed) ----------
+# ---------- testimonials ----------
 
-TESTIMONIAL = "testimonial:"
+TESTIMONIAL = "testimonial:"  # older testimonials lived in catalog_text under this prefix (see migrate.py)
+
+
+def testimonial_dict(r):
+  u = r["user"]
+  return {"id": r.get_id(), "quote": r["quote"] or "", "name": r["name"] or "", "business": r["business"] or "",
+          "visible": bool(r["visible"]), "sort": r["sort"] or 0, "given_on": r["given_on"],
+          "sentiment": r["sentiment"], "user_id": u.get_id() if u else None}
 
 
 def _testimonials(include_hidden=False):
   out = []
-  for r in app_tables.catalog_text.search(tables.order_by("sort")):
-    if not r["key"].startswith(TESTIMONIAL):
-      continue
-    parts = (r["title"] or "").split("\n|||\n")
-    name = parts[0] if parts else ""
-    business = parts[1] if len(parts) > 1 else ""
-    visible = not (len(parts) > 2 and parts[2] == "hidden")
-    if visible or include_hidden:
-      out.append({"id": r.get_id(), "quote": r["body"] or "", "name": name, "business": business,
-                  "visible": visible, "sort": r["sort"] or 0})
+  for r in app_tables.testimonials.search(tables.order_by("sort")):
+    if r["visible"] or include_hidden:
+      d = testimonial_dict(r)
+      if not include_hidden:
+        d.pop("sentiment", None)  # internal only
+        d.pop("user_id", None)
+      out.append(d)
   return out
 
 
@@ -280,26 +286,32 @@ def admin_restore_catalog():
 
 
 @anvil.server.callable
-def admin_save_testimonial(testimonial_id, quote, name, business, visible, sort):
+def admin_save_testimonial(testimonial_id, quote, name, business, visible, sort, user_id=None, given_on=None,
+                           sentiment=None):
   access.require_admin()
   if not (quote or "").strip():
     raise Exception("Add the client's quote first.")
-  title = (name or "") + "\n|||\n" + (business or "") + "\n|||\n" + ("shown" if visible else "hidden")
+  user = app_tables.users.get_by_id(user_id) if user_id else None
+  try:
+    score = None if sentiment in (None, "") else max(-1.0, min(1.0, float(sentiment)))
+  except (TypeError, ValueError):
+    score = None
   if testimonial_id:
-    row = access.must(app_tables.catalog_text.get_by_id(testimonial_id))
-    row.update(title=title, body=quote, sort=float(sort or 0))
+    row = access.must(app_tables.testimonials.get_by_id(testimonial_id))
+    order = float(sort or row["sort"] or 0)
   else:
-    n = len([r for r in app_tables.catalog_text.search() if r["key"].startswith(TESTIMONIAL)])
-    app_tables.catalog_text.add_row(key=TESTIMONIAL + str(n + 1) + "-" + str(int(access.now().timestamp())),
-                                    title=title, body=quote, sort=float(sort or n + 1))
-  access.log(None, "Testimonial saved", name or "", by_admin=True)
+    order = float(sort or len(app_tables.testimonials.search()) + 1)
+    row = app_tables.testimonials.add_row(created=access.now())
+  row.update(quote=quote, name=name or "", business=business or "", visible=bool(visible), user=user,
+             given_on=given_on, sentiment=score, sort=order)
+  access.log(user, "Testimonial saved", name or "", by_admin=True)
 
 
 @anvil.server.callable
 def admin_delete_testimonial(testimonial_id):
   access.require_admin()
-  row = app_tables.catalog_text.get_by_id(testimonial_id)
-  if row is not None and row["key"].startswith(TESTIMONIAL):
+  row = app_tables.testimonials.get_by_id(testimonial_id)
+  if row is not None:
     row.delete()
 
 
