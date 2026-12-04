@@ -791,7 +791,7 @@ body { background: #F7F8FA; color: #2E3A4A; }
 .app-bar .app-bar-nav a.anvil-role-nav-link:hover .link-text { color: #F2C744; }
 /* Full-width page and scroll area; the page content itself is centred */
 .structure, .nav-holder { width: 100%; }
-.nav-holder .left-nav, .left-nav-placeholder { display: none !important; }  /* this site has no sidebar */
+.left-nav-placeholder { display: none !important; }
 .nav-holder .content { flex: 1 1 auto; width: 100%; min-width: 0; max-width: none; margin: 0; }
 .nav-holder .content > * > .anvil-container { box-sizing: border-box; max-width: 1760px; margin-left: auto; margin-right: auto; padding: 28px 40px 56px; }
 @media (max-width: 768px) { .nav-holder .content > * > .anvil-container { padding: 16px 12px 32px; } }
@@ -860,7 +860,26 @@ a.anvil-role-tab-selected .link-text { color: #13233A; font-weight: 700; }
 /* Keep the menu clear of the free plan's Anvil badge in the top-right corner (safe to remove after upgrading) */
 .app-bar { position: relative; z-index: 5; padding-right: 160px; }
 @media (max-width: 768px) { .app-bar { padding-right: 12px; } .app-bar > .app-bar-nav { margin-top: 40px; } }
-/* Account buttons shown at the top of the console and admin pages */
-.anvil-role-account-bar { margin-bottom: 8px; }
+/* Side menu: only added to the page while someone is signed in (Admin, My console, Sign out) */
+.nav-holder .left-nav { width: 230px; min-width: 230px; background: #FFFFFF; border-right: 1px solid #D5DBE3; }
+@media (min-width: 999px) {
+  .nav-holder .left-nav { overflow: visible; }
+  .nav-holder .left-nav > .anvil-role-side-menu { position: sticky; top: 0; }
+}
+.anvil-role-side-menu { padding: 20px 0 12px; }
+.anvil-role-side-caption .label-text { display: block; padding: 0 20px; color: #566273; font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.anvil-role-side-name .label-text { display: block; padding: 2px 20px 14px; color: #13233A; font-size: 15px; font-weight: 700; line-height: 1.3; border-bottom: 1px solid #E6EAF0; margin-bottom: 8px; }
+.nav-holder .left-nav a.anvil-role-side-link, .nav-holder .left-nav a.anvil-role-side-link-selected { display: block; margin: 0; padding: 10px 20px 10px 17px; border-left: 3px solid transparent; text-decoration: none; }
+.nav-holder .left-nav a.anvil-role-side-link .anvil-component-icon, .nav-holder .left-nav a.anvil-role-side-link-selected .anvil-component-icon { font-size: 100%; width: 18px; margin-right: 10px; top: 0; text-align: center; }
+.nav-holder .left-nav a.anvil-role-side-link .link-text, .nav-holder .left-nav a.anvil-role-side-link .anvil-component-icon { color: #2E3A4A; font-weight: 600; }
+.nav-holder .left-nav a.anvil-role-side-link:hover { background: #F7F8FA; }
+.nav-holder .left-nav a.anvil-role-side-link:hover .link-text { color: #13233A; }
+.nav-holder .left-nav a.anvil-role-side-link-selected { border-left-color: #BF9000; background: #F7F8FA; }
+.nav-holder .left-nav a.anvil-role-side-link-selected .link-text, .nav-holder .left-nav a.anvil-role-side-link-selected .anvil-component-icon { color: #13233A; font-weight: 700; }
+/* Phones and small tablets: the side menu opens from a menu button in the top bar */
+@media (max-width: 998px) {
+  .app-bar > .sidebar-toggle { display: block; float: left; margin: 5px 8px 0 -4px; color: #FFFFFF; }
+  html:not(.designer) .nav-holder .left-nav { width: calc(100% - 56px); max-width: 300px; }
+}
 
 .anvil-role-error-text .label-text { color: #A12622; font-weight: 600; }

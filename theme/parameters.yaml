@@ -151,8 +151,16 @@ roles:
   name: error-text
 - components: [FlowPanel]
   name: tabs
-- components: [FlowPanel]
-  name: account-bar
+- components: [ColumnPanel]
+  name: side-menu
+- components: [Label]
+  name: side-caption
+- components: [Label]
+  name: side-name
+- components: [Link]
+  name: side-link
+- components: [Link]
+  name: side-link-selected
 - components: [FlowPanel]
   name: grid-200
 - components: [FlowPanel]

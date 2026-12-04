@@ -281,16 +281,3 @@ def scroll_top():
     window.scrollTo(0, 0)
   except Exception:
     pass
-
-
-def account_bar(current):
-  """Console / Admin / Sign out buttons at the top of signed-in pages, so they're always reachable."""
-  from . import state
-  bar = FlowPanel(align="right", gap="small", role="account-bar")
-  if state.is_admin():
-    bar.add_component(button("Admin portal", lambda: state.go("admin"),
-                             role="primary-color" if current == "admin" else "raised"))
-  bar.add_component(button("My console", lambda: state.go("console"),
-                           role="primary-color" if current == "console" else "raised"))
-  bar.add_component(button("Sign out", lambda: state.sign_out(), role="raised"))
-  return bar

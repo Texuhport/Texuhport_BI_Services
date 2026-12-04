@@ -38,7 +38,6 @@ def _yes_no(v):
 
 def admin_page(tab="dashboard", **kw):
   page = ColumnPanel()
-  page.add_component(ui.account_bar("admin"))
   page.add_component(ui.h1("Admin"))
   page.add_component(ui.tabs(TABS, "clients" if tab == "client" else tab, lambda k: state.go("admin", tab=k)))
   builders = {

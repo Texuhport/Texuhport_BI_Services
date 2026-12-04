@@ -35,21 +35,49 @@ class MainForm(MainFormTemplate):
   # ---------- navigation ----------
 
   def build_nav(self):
+    """Top bar: the public pages, plus Sign in / Create account while signed out.
+    Side menu (signed in only): Admin, My console and Sign out."""
     self.nav_panel.clear()
     for key, label in [("services", "Services"), ("packages", "Packages"), ("finder", "Find your package")]:
       self.nav_panel.add_component(self._nav_link(label, key))
-    if state.user:
-      if state.is_admin():
-        self.nav_panel.add_component(self._nav_link("Admin", "admin"))
-      self.nav_panel.add_component(self._nav_link("My console", "console"))
-      out = Link(text="Sign out", role="nav-link")
-      out.set_event_handler("click", lambda **e: state.sign_out())
-      self.nav_panel.add_component(out)
-    else:
+    if not state.user:
       sign_in = Link(text="Sign in", role="nav-link")
       sign_in.set_event_handler("click", lambda **e: state.sign_in())
       self.nav_panel.add_component(sign_in)
       self.nav_panel.add_component(ui.button("Create account", lambda: state.sign_in(signup=True), role="secondary-color"))
+    self._build_side_menu()
+
+  def _build_side_menu(self):
+    menu = getattr(self, "side_menu", None)
+    if menu is not None:
+      menu.remove_from_parent()
+    self.side_menu = None
+    self.side_links = {}
+    if not state.user:
+      return
+    menu = ColumnPanel(role="side-menu")
+    who = state.user.get("business_name") or state.user.get("name") or state.user.get("email") or ""
+    menu.add_component(Label(text="Signed in", role="side-caption"))
+    if who:
+      menu.add_component(Label(text=who, role="side-name"))
+    items = []
+    if state.is_admin():
+      items.append(("admin", "Admin", "fa:sliders"))
+    items.append(("console", "My console", "fa:th-large"))
+    for page, label, icon in items:
+      link = Link(text=label, icon=icon, role="side-link")
+      link.set_event_handler("click", lambda page=page, **e: self.go(page))
+      menu.add_component(link)
+      self.side_links[page] = link
+    out = Link(text="Sign out", icon="fa:sign-out", role="side-link")
+    out.set_event_handler("click", lambda **e: state.sign_out())
+    menu.add_component(out)
+    self.add_component(menu, slot="left-nav")
+    self.side_menu = menu
+
+  def _mark_side(self, page):
+    for key, link in (getattr(self, "side_links", None) or {}).items():
+      link.role = "side-link-selected" if key == page else "side-link"
 
   def _nav_link(self, label, page):
     l = Link(text=label, role="nav-link")
@@ -86,6 +114,7 @@ class MainForm(MainFormTemplate):
                           ui.button("Back to home", lambda: self.go("home")))
     self.content_panel.add_component(content, full_width_row=True)
     self.content_panel.add_component(public_pages.footer(), full_width_row=True)
+    self._mark_side(page)
     self._to_hash(page, kwargs)
     ui.scroll_top()
 
